@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.dotnet_home/
+*.user
+*.suo
+*.pdb
+dist/
+releases/

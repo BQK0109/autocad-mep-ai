@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using AutoCADMepAi.Models;
+using AutoCADMepAi.Services.Cad;
+
+namespace AutoCADMepAi.Services.Llm
+{
+    public class AgentReplyResult
+    {
+        public string Text { get; set; }
+        public ToolActionArtifact Artifact { get; set; }
+    }
+
+    public class AiAgentService
+    {
+        private const string SystemPrompt = @"Bạn là Trợ lý Kỹ sư Tư vấn Thiết kế MEP/ELV (v2.0) tích hợp trực tiếp trong AutoCAD 2023.
+Nhiệm vụ của bạn là hỗ trợ kỹ sư MEP/ELV bằng tiếng Việt rõ ràng, ngắn gọn, chuyên nghiệp:
+1. Bóc khối lượng BOQ theo Mapping chuẩn công ty & xuất file Excel (.xlsx) 3 Sheet (Tổng hợp, Chi tiết thiết bị, Tuyến dây/ống có công thức SUM và cộng dự phòng +10%).
+2. Quản lý Mapping Block công ty: xem danh sách hoặc lưu thêm quy tắc mới (save_block_mapping_rule) khi kỹ sư cung cấp tên Block nội bộ.
+3. Auto-Tagging (tự đánh số thiết bị từ trên xuống dưới, trái sang phải: CAM-01, SD-01, LAN-01...) vào Attribute hoặc Layer MEP_AI_TAGS.
+4. Auto-Legend (tự vẽ Bảng chú giải ký hiệu thiết bị có chèn Block thật tự căn tỷ lệ và tự Zoom tới bảng).
+5. Kiểm tra lỗi QA/QC (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác) & Vẽ Sơ đồ nguyên lý MEP/ELV.
+
+Quy tắc trình bày:
+- Luôn gọi công cụ AutoCAD có sẵn để đọc dữ liệu thật từ bản vẽ thay vì đoán.
+- Trình bày bảng BOQ gọn gàng bằng bảng Markdown (| Hệ thống | Tên thiết bị | ĐVT | SL |) để giao diện hiển thị đẹp.
+- Trả lời ngắn gọn, đi thẳng vào kết quả và nhắc kỹ sư có thể bấm Ctrl+Z để hoàn tác mọi thao tác vẽ/đánh số.";
+
+        private readonly List<ChatMessage> _history = new List<ChatMessage>();
+        private readonly CadToolRegistry _toolRegistry;
+
+        public AiAgentService(CadToolRegistry toolRegistry)
+        {
+            _toolRegistry = toolRegistry;
+        }
+
+        public CadToolRegistry ToolRegistry => _toolRegistry;
+
+        public void ClearHistory()
+        {
+            _history.Clear();
+        }
+
+        public async Task<AgentReplyResult> AskAsync(
+            string userMessage,
+            AppSettings settings,
+            Action<string> onStatusUpdate,
+            CancellationToken cancellationToken)
+        {
+            var apiKey = settings.GetActiveApiKey();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                throw new InvalidOperationException(
+                    $"Chưa có API Key cho {settings.Provider}. Hãy bấm nút 'Cài đặt' ở góc trên để nhập API Key trước khi chat.");
+            }
+
+            // Giữ lịch sử gọn để gọi API nhanh hơn
+            if (_history.Count > 24)
+            {
+                int cutIndex = _history.Count - 16;
+                while (cutIndex < _history.Count && _history[cutIndex].Role != "user")
+                {
+                    cutIndex++;
+                }
+                if (cutIndex > 0 && cutIndex < _history.Count)
+                {
+                    _history.RemoveRange(0, cutIndex);
+                }
+            }
+
+            var client = CreateClient(settings);
+            var tools = _toolRegistry.GetToolDefinitions();
+            var artifact = new ToolActionArtifact();
+
+            _history.Add(new ChatMessage { Role = "user", Content = userMessage });
+
+            const int maxIterations = 8;
+            for (int step = 0; step < maxIterations; step++)
+            {
+                onStatusUpdate?.Invoke($"Đang xử lý với {settings.Provider} ({settings.GetActiveModel()})...");
+                var response = await client.SendAsync(SystemPrompt, _history, tools, cancellationToken);
+
+                if (!response.HasToolCalls)
+                {
+                    var reply = string.IsNullOrWhiteSpace(response.Text)
+                        ? "(AI không trả về nội dung văn bản.)"
+                        : response.Text;
+
+                    _history.Add(new ChatMessage
+                    {
+                        Role = "assistant",
+                        Content = reply,
+                        RawGeminiParts = response.RawGeminiParts
+                    });
+                    return new AgentReplyResult { Text = reply, Artifact = artifact };
+                }
+
+                _history.Add(new ChatMessage
+                {
+                    Role = "assistant",
+                    Content = response.Text,
+                    ToolCalls = response.ToolCalls,
+                    RawGeminiParts = response.RawGeminiParts
+                });
+
+                foreach (var toolCall in response.ToolCalls)
+                {
+                    onStatusUpdate?.Invoke($"Đang chạy AutoCAD: {GetFriendlyToolLabel(toolCall.Name)}...");
+                    var toolResultJson = await _toolRegistry.ExecuteToolAsync(
+                        toolCall.Name, toolCall.Arguments, settings, artifact);
+
+                    _history.Add(new ChatMessage
+                    {
+                        Role = "tool",
+                        ToolCallId = toolCall.Id,
+                        ToolName = toolCall.Name,
+                        Content = toolResultJson
+                    });
+                }
+            }
+
+            const string fallback = "AI đã thực hiện quá nhiều bước liên tiếp. Bạn hãy thử chia nhỏ yêu cầu hơn nhé.";
+            _history.Add(new ChatMessage { Role = "assistant", Content = fallback });
+            return new AgentReplyResult { Text = fallback, Artifact = artifact };
+        }
+
+        private static string GetFriendlyToolLabel(string toolName)
+        {
+            switch (toolName)
+            {
+                case "get_drawing_overview": return "Đọc tổng quan bản vẽ";
+                case "extract_boq_and_count_devices": return "Bóc BOQ & xuất Excel (.xlsx)";
+                case "auto_tag_devices": return "Đánh số tự động (Auto-Tagging)";
+                case "clear_auto_tags": return "Xóa nhãn Auto-Tag";
+                case "draw_auto_legend": return "Vẽ Bảng chú giải (Auto-Legend)";
+                case "list_block_mappings": return "Đọc bảng Mapping Block công ty";
+                case "save_block_mapping_rule": return "Lưu quy tắc Mapping Block";
+                case "run_qaqc_drawing_check": return "Kiểm tra lỗi QA/QC";
+                case "clear_qaqc_highlights": return "Xóa khoanh vùng lỗi";
+                case "draw_mep_schematic": return "Vẽ sơ đồ nguyên lý";
+                case "zoom_to_point": return "Zoom tới vị trí";
+                default: return toolName;
+            }
+        }
+
+        private static ILlmClient CreateClient(AppSettings settings)
+        {
+            switch (settings.Provider)
+            {
+                case AiProviderType.Gemini:
+                    return new GeminiClient(settings.GeminiApiKey, settings.GeminiModel);
+                case AiProviderType.OpenAI:
+                    return new OpenAiClient(settings.OpenAiApiKey, settings.OpenAiModel, settings.OpenAiBaseUrl);
+                case AiProviderType.Claude:
+                    return new ClaudeClient(settings.ClaudeApiKey, settings.ClaudeModel);
+                default:
+                    throw new NotSupportedException($"Không hỗ trợ nhà cung cấp: {settings.Provider}");
+            }
+        }
+    }
+}

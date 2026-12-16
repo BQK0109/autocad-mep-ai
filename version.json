@@ -1,0 +1,6 @@
+﻿{
+    "version":  "2.1.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.1.0/AutoCADMepAi-v2.1.0.zip",
+    "sha256":  "6c37182df9c1f56ed178219e0ad6cb9b921b8ea7d06058077cc86208dcf2f3fa",
+    "releaseNotes":  "Tích hợp Auto-Update qua Internet, Mapping Block chuẩn công ty, Excel .xlsx 3 Sheet, Auto-Tagging và Auto-Legend."
+}

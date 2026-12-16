@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+    SchemaVersion="1.0"
+    AutodeskProduct="AutoCAD"
+    Name="AutoCAD MEP/ELV AI Assistant"
+    Description="Trợ lý AI MEP/ELV v2.0 tích hợp trong AutoCAD 2023 (BOQ .xlsx, Mapping Block, Auto-Tagging, Auto-Legend, QA/QC, Sơ đồ nguyên lý)"
+    AppVersion="2.1.0"
+    ProductType="Application"
+    SupportedLocales="Enu"
+    AppNameSpace="appstore.exchange.autodesk.com"
+    Author="MEP/ELV AI">
+  <CompanyDetails Name="MEP/ELV AI" />
+  <Components Description="AutoCAD 2021-2024 (.NET Framework 4.8)">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+    <ComponentEntry
+        AppName="AutoCADMepAi"
+        Version="2.1.0"
+        ModuleName="./Contents/AutoCADMepAi.dll"
+        AppDescription="AutoCAD MEP/ELV AI Assistant v2.1"
+        LoadOnAutoCADStartup="True"
+        LoadOnCommandInvocation="True">
+      <Commands GroupName="MEPAI_COMMANDS">
+        <Command Local="MEPAI" Global="MEPAI" />
+        <Command Local="MEPAI_BOQ" Global="MEPAI_BOQ" />
+        <Command Local="MEPAI_MAPPING" Global="MEPAI_MAPPING" />
+        <Command Local="MEPAI_AUTOTAG" Global="MEPAI_AUTOTAG" />
+        <Command Local="MEPAI_LEGEND" Global="MEPAI_LEGEND" />
+        <Command Local="MEPAI_QAQC" Global="MEPAI_QAQC" />
+        <Command Local="MEPAI_CLEARQA" Global="MEPAI_CLEARQA" />
+        <Command Local="MEPAI_SCHEMATIC" Global="MEPAI_SCHEMATIC" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+</ApplicationPackage>
