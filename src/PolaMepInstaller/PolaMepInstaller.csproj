@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PolaMEP Tool</AssemblyName>
+    <RootNamespace>PolaMepInstaller</RootNamespace>
+    <ApplicationIcon>..\..\installer\assets\pola-logo.ico</ApplicationIcon>
+    <Version>2.1.0</Version>
+    <Product>PolaMEP Tool</Product>
+    <Company>PolaMEP</Company>
+    <Description>Bộ cài đặt tự động PolaMEP Tool cho AutoCAD 2023</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\releases\v2.1.0\AutoCADMepAi-v2.1.0.zip" LogicalName="PolaMepBundle.zip" />
+  </ItemGroup>
+
+</Project>
