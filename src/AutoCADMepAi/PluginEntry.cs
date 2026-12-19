@@ -22,7 +22,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.2] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.3] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -132,6 +132,14 @@ namespace AutoCADMepAi
             var panel = EnsurePanelOpen();
             panel.TriggerPrompt(
                 "Hãy đọc tổng quan bản vẽ hiện tại và vẽ sơ đồ nguyên lý hệ thống MEP/ELV phù hợp (hoặc nếu bản vẽ đang trống thì vẽ sơ đồ nguyên lý mẫu hệ CCTV gồm 1 NVR 16 kênh, 2 Switch PoE 8 port, 12 Camera IP dùng cáp Cat6).");
+        }
+
+        [CommandMethod("MEPAI_LIGHTING")]
+        public static void RunLightingLayout()
+        {
+            var doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            AutoCADMepAi.Services.Cad.LightingLayoutService.RunInteractive(doc);
         }
     }
 }

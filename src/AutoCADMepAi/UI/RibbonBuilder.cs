@@ -139,6 +139,14 @@ namespace AutoCADMepAi.UI
                 tooltip: "Vẽ tự động sơ đồ nguyên lý hệ thống ELV/MEP (CCTV, LAN, Báo cháy, PA, Tủ điện).",
                 bgColor: Color.FromRgb(8, 145, 178),
                 glyph: "SĐ"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_LIGHTING",
+                text: "Rải đèn\ntự động",
+                command: "MEPAI_LIGHTING",
+                tooltip: "Rải đèn tự động: chọn Block đèn, khoanh vùng (2 góc hoặc Polyline kín), nhập số hàng và số cột.",
+                bgColor: Color.FromRgb(234, 179, 8),
+                glyph: "ĐÈN"));
             tab.Panels.Add(new RibbonPanel { Source = autoPanelSource });
 
             ribbon.Tabs.Add(tab);
