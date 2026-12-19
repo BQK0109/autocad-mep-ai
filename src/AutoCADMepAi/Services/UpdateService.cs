@@ -37,13 +37,15 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "2.1.0";
+        public const string CurrentVersion = "2.2.0";
 
         private static readonly HttpClient Http;
 
         static UpdateService()
         {
+#if NET48
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+#endif
             Http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
             Http.DefaultRequestHeaders.UserAgent.ParseAdd($"AutoCADMepAi/{CurrentVersion}");
         }

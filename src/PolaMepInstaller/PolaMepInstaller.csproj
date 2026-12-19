@@ -8,10 +8,11 @@
     <AssemblyName>PolaMEP Tool</AssemblyName>
     <RootNamespace>PolaMepInstaller</RootNamespace>
     <ApplicationIcon>..\..\installer\assets\pola-logo.ico</ApplicationIcon>
-    <Version>2.1.0</Version>
+    <ReleaseVersion Condition="'$(ReleaseVersion)' == ''">2.2.0</ReleaseVersion>
+    <Version>$(ReleaseVersion)</Version>
     <Product>PolaMEP Tool</Product>
     <Company>PolaMEP</Company>
-    <Description>Bộ cài đặt tự động PolaMEP Tool cho AutoCAD 2023</Description>
+    <Description>Bộ cài đặt tự động PolaMEP Tool cho AutoCAD 2020-2026</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\releases\v2.1.0\AutoCADMepAi-v2.1.0.zip" LogicalName="PolaMepBundle.zip" />
+    <EmbeddedResource Include="..\..\releases\v$(ReleaseVersion)\AutoCADMepAi-v$(ReleaseVersion).zip" LogicalName="PolaMepBundle.zip" />
   </ItemGroup>
 
 </Project>

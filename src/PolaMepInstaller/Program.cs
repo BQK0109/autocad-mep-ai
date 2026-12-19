@@ -9,7 +9,7 @@ namespace PolaMepInstaller
 {
     internal static class Program
     {
-        private const string AppTitle = "PolaMEP Tool v2.1.0 — Cài đặt cho AutoCAD 2023";
+        private const string AppTitle = "PolaMEP Tool v2.2.0 — Cài đặt cho AutoCAD 2020-2026";
 
         [STAThread]
         private static void Main(string[] args)
@@ -25,7 +25,8 @@ namespace PolaMepInstaller
 
             // Xác nhận trước khi cài
             var confirm = MessageBox.Show(
-                "Bạn có muốn cài đặt (hoặc cập nhật) PolaMEP Tool v2.1.0 cho AutoCAD 2023?\n\n" +
+                "Bạn có muốn cài đặt (hoặc cập nhật) PolaMEP Tool v2.2.0 cho AutoCAD 2020 - 2026?\n\n" +
+                "• Hỗ trợ tự động AutoCAD 2020, 2021-2024 và 2025-2026\n" +
                 "• Tự động nạp mỗi khi mở AutoCAD (không cần NETLOAD)\n" +
                 "• Tự tạo Tab 'MEP/ELV AI' trên thanh Ribbon\n" +
                 "• Hỗ trợ tự động cập nhật bản mới qua Internet\n\n" +
@@ -91,9 +92,9 @@ namespace PolaMepInstaller
                 CopyDirectory(sourceBundle, targetBundleDir);
 
                 MessageBox.Show(
-                    "Cài đặt PolaMEP Tool v2.1.0 thành công!\n\n" +
+                    "Cài đặt PolaMEP Tool v2.2.0 thành công!\n\n" +
                     "Thư mục cài đặt:\n" + targetBundleDir + "\n\n" +
-                    "Bây giờ bạn hãy mở AutoCAD 2023 (nếu hỏi bảo mật lần đầu chọn 'Always Load'), " +
+                    "Bây giờ bạn hãy mở AutoCAD (2020 - 2026), nếu hỏi bảo mật lần đầu chọn 'Always Load', " +
                     "sau đó chọn Tab 'MEP/ELV AI' trên thanh Ribbon hoặc gõ lệnh MEPAI.",
                     AppTitle,
                     MessageBoxButtons.OK,

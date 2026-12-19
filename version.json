@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "2.1.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.1.0/AutoCADMepAi-v2.1.0.zip",
-    "sha256":  "6c37182df9c1f56ed178219e0ad6cb9b921b8ea7d06058077cc86208dcf2f3fa",
-    "releaseNotes":  "Tích hợp Auto-Update qua Internet, Mapping Block chuẩn công ty, Excel .xlsx 3 Sheet, Auto-Tagging và Auto-Legend."
+    "version":  "2.2.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.2.0/AutoCADMepAi-v2.2.0.zip",
+    "sha256":  "78ad6fed552040552b4dacfac32358fe1582a9b8465de4529aa932f2967bd73a",
+    "releaseNotes":  "Hỗ trợ trọn bộ AutoCAD 2020 - 2026 (tự chọn DLL theo phiên bản .NET Framework 4.8 / .NET 8.0), cập nhật thương hiệu PolaMEP Tool."
 }

@@ -22,7 +22,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[AutoCAD MEP/ELV AI v2.1] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Bấm nút trên tab hoặc gõ MEPAI.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.2] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()

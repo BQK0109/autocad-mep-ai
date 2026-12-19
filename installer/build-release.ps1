@@ -1,7 +1,7 @@
 ﻿param(
-    [string]$Version = "2.1.0",
+    [string]$Version = "2.2.0",
     [string]$DownloadBaseUrl = "",
-    [string]$ReleaseNotes = "Tích hợp Auto-Update qua Internet, Mapping Block chuẩn công ty, Excel .xlsx 3 Sheet, Auto-Tagging và Auto-Legend."
+    [string]$ReleaseNotes = "Hỗ trợ trọn bộ AutoCAD 2020 - 2026 (tự chọn DLL theo phiên bản .NET Framework 4.8 / .NET 8.0), cập nhật thương hiệu PolaMEP Tool."
 )
 
 if ([string]::IsNullOrWhiteSpace($DownloadBaseUrl)) {
@@ -17,7 +17,13 @@ $ReleaseDir = Join-Path $Root "releases\v$Version"
 $ZipName = "AutoCADMepAi-v$Version.zip"
 $ZipPath = Join-Path $ReleaseDir $ZipName
 
-Write-Host "=== 1. Build AutoCADMepAi v$Version ===" -ForegroundColor Cyan
+$Targets = @(
+    @{ Series = "R23"; Folder = "2020"; Label = "AutoCAD 2020 (net48)" },
+    @{ Series = "R24"; Folder = "2021-2024"; Label = "AutoCAD 2021-2024 (net48)" },
+    @{ Series = "R25"; Folder = "2025-2026"; Label = "AutoCAD 2025-2026 (net8.0)" }
+)
+
+if (Test-Path $DistBundle) { Remove-Item $DistBundle -Recurse -Force }
 New-Item -ItemType Directory -Force -Path "$DistBundle\Contents", $ReleaseDir | Out-Null
 
 $DotnetHome = Join-Path $Root ".dotnet_home"
@@ -25,27 +31,33 @@ New-Item -ItemType Directory -Force -Path "$DotnetHome\NuGet", "$DotnetHome\pkgs
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = "1"
 $env:DOTNET_NOLOGO = "1"
-$env:DOTNET_CLI_HOME = $DotnetHome
-$env:APPDATA = $DotnetHome
-$env:LOCALAPPDATA = $DotnetHome
-$env:NUGET_PACKAGES = "$DotnetHome\pkgs"
+if (-not $env:NUGET_PACKAGES) {
+    $env:NUGET_PACKAGES = "$DotnetHome\pkgs"
+}
 
-dotnet build $Proj -c Release -o "$DistBundle\Contents" -p:UseSharedCompilation=false
-if ($LASTEXITCODE -ne 0) { throw "Build that bai!" }
-Remove-Item -Recurse -Force $DotnetHome -ErrorAction SilentlyContinue
+foreach ($t in $Targets) {
+    Write-Host "=== Build $($t.Label) [$($t.Series)] ===" -ForegroundColor Cyan
+    $outDir = Join-Path $DistBundle "Contents\$($t.Folder)"
+    New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-Write-Host "=== 2. Cap nhat PackageContents.xml ===" -ForegroundColor Cyan
+    dotnet build $Proj -c Release -p:AcadSeries=$($t.Series) -o $outDir -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) {
+        throw "Build that bai cho $($t.Label)!"
+    }
+}
+
+Write-Host "=== Cap nhat PackageContents.xml ===" -ForegroundColor Cyan
 $PkgXml = Get-Content (Join-Path $PSScriptRoot "PackageContents.xml") -Raw -Encoding UTF8
 $PkgXml = $PkgXml -replace 'AppVersion="[^"]+"', "AppVersion=`"$Version`""
 $PkgXml = $PkgXml -replace 'Version="[^"]+"', "Version=`"$Version`""
 Set-Content -Path (Join-Path $DistBundle "PackageContents.xml") -Value $PkgXml -Encoding UTF8
 
-Write-Host "=== 3. Nen goi cap nhat ($ZipName) & tinh SHA-256 ===" -ForegroundColor Cyan
+Write-Host "=== Nen goi cap nhat ($ZipName) & tinh SHA-256 ===" -ForegroundColor Cyan
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
 Compress-Archive -Path $DistBundle -DestinationPath $ZipPath -CompressionLevel Optimal
 $Sha256 = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
 
-Write-Host "=== 4. Tao file version.json ===" -ForegroundColor Cyan
+Write-Host "=== Tao file version.json ===" -ForegroundColor Cyan
 $Manifest = [ordered]@{
     version      = $Version
     downloadUrl  = "$($DownloadBaseUrl.TrimEnd('/'))/$ZipName"
@@ -55,11 +67,21 @@ $Manifest = [ordered]@{
 $ManifestPath = Join-Path $ReleaseDir "version.json"
 $Manifest | ConvertTo-Json -Depth 4 | Set-Content -Path $ManifestPath -Encoding UTF8
 
+Write-Host "=== Build PolaMEP Tool.exe (standalone installer) ===" -ForegroundColor Cyan
+$InstallerProj = Join-Path $Root "src\PolaMepInstaller\PolaMepInstaller.csproj"
+dotnet build $InstallerProj -c Release -p:ReleaseVersion=$Version -p:UseSharedCompilation=false
+if ($LASTEXITCODE -ne 0) { throw "Build PolaMEP Tool.exe that bai!" }
+
+$BuiltExe = Join-Path $Root "src\PolaMepInstaller\bin\Release\net48\PolaMEP Tool.exe"
+Copy-Item $BuiltExe (Join-Path $Root "PolaMEP Tool.exe") -Force
+Copy-Item $BuiltExe (Join-Path $ReleaseDir "PolaMEP Tool.exe") -Force
+
+Remove-Item -Recurse -Force $DotnetHome -ErrorAction SilentlyContinue
+
 Write-Host ""
-Write-Host "[HOAN TAT] Da dong goi xong phien ban v$Version!" -ForegroundColor Green
-Write-Host "  - Bundle:       $DistBundle"
-Write-Host "  - File ZIP:     $ZipPath"
-Write-Host "  - SHA-256:      $Sha256"
-Write-Host "  - Manifest:     $ManifestPath"
-Write-Host ""
-Write-Host "Buoc tiep theo: Upload 2 file ($ZipName va version.json) len GitHub Releases / Web Server cua ban." -ForegroundColor Yellow
+Write-Host "[HOAN TAT] Da dong goi xong PolaMEP Tool v$Version (AutoCAD 2020-2026)!" -ForegroundColor Green
+Write-Host "  - Bundle:    $DistBundle"
+Write-Host "  - File ZIP:  $ZipPath"
+Write-Host "  - Installer: $(Join-Path $Root 'PolaMEP Tool.exe')"
+Write-Host "  - SHA-256:   $Sha256"
+Write-Host "  - Manifest:  $ManifestPath"

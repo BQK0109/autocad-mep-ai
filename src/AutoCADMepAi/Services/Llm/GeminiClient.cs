@@ -19,7 +19,9 @@ namespace AutoCADMepAi.Services.Llm
 
         static GeminiClient()
         {
+#if NET48
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+#endif
             Http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
         }
 
