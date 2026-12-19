@@ -1,6 +1,6 @@
 ﻿{
     "version":  "2.2.0",
     "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.2.0/AutoCADMepAi-v2.2.0.zip",
-    "sha256":  "78ad6fed552040552b4dacfac32358fe1582a9b8465de4529aa932f2967bd73a",
+    "sha256":  "f2367d97ab9891fe3d8208dbca8adc8929512ae90cf4e28ff5c88de39af1c20a",
     "releaseNotes":  "Hỗ trợ trọn bộ AutoCAD 2020 - 2026 (tự chọn DLL theo phiên bản .NET Framework 4.8 / .NET 8.0), cập nhật thương hiệu PolaMEP Tool."
 }

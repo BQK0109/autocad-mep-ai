@@ -48,8 +48,9 @@ foreach ($t in $Targets) {
 
 Write-Host "=== Cap nhat PackageContents.xml ===" -ForegroundColor Cyan
 $PkgXml = Get-Content (Join-Path $PSScriptRoot "PackageContents.xml") -Raw -Encoding UTF8
-$PkgXml = $PkgXml -replace 'AppVersion="[^"]+"', "AppVersion=`"$Version`""
-$PkgXml = $PkgXml -replace 'Version="[^"]+"', "Version=`"$Version`""
+$PkgXml = $PkgXml -creplace 'AppVersion="[^"]+"', "AppVersion=`"$Version`""
+$PkgXml = $PkgXml -creplace '(?<=\s)Version="[^"]+"', "Version=`"$Version`""
+[void][xml]$PkgXml
 Set-Content -Path (Join-Path $DistBundle "PackageContents.xml") -Value $PkgXml -Encoding UTF8
 
 Write-Host "=== Nen goi cap nhat ($ZipName) & tinh SHA-256 ===" -ForegroundColor Cyan
