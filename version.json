@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "2.3.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.3.0/AutoCADMepAi-v2.3.0.zip",
-    "sha256":  "16768e4a4bcd0132d16ac778569d6736bad1a912dc4bcd25f6016698e30582bd",
-    "releaseNotes":  "Thêm tính năng Rải đèn/thiết bị theo phòng (khung chữ nhật hoặc Polyline, nhập số hàng/cột, khoảng cách tâm đèn đến tường và khoảng cách giữa 2 đèn, tự canh hợp lý, xem trước trước khi xác nhận)."
+    "version":  "2.2.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.2.0/AutoCADMepAi-v2.2.0.zip",
+    "sha256":  "f2367d97ab9891fe3d8208dbca8adc8929512ae90cf4e28ff5c88de39af1c20a",
+    "releaseNotes":  "Hỗ trợ trọn bộ AutoCAD 2020 - 2026 (tự chọn DLL theo phiên bản .NET Framework 4.8 / .NET 8.0), cập nhật thương hiệu PolaMEP Tool."
 }
