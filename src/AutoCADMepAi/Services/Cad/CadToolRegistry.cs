@@ -203,6 +203,16 @@ namespace AutoCADMepAi.Services.Cad
                 },
                 new ToolDefinition
                 {
+                    Name = "start_device_array",
+                    Description = "Khởi chạy lệnh tương tác Rải đèn/thiết bị theo phòng (MEPAI_ARRAY). Dùng khi kỹ sư muốn rải đèn, đầu báo, loa... theo lưới hàng x cột trong phòng. Người dùng sẽ tự chọn Block, khu vực và nhập thông số ở dòng lệnh AutoCAD.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
+                },
+                new ToolDefinition
+                {
                     Name = "draw_mep_schematic",
                     Description = "Vẽ sơ đồ nguyên lý hệ thống MEP/ELV (CCTV, LAN, Báo cháy, Âm thanh PA, Tủ điện...) trực tiếp lên bản vẽ AutoCAD và tự động Zoom vào sơ đồ.",
                     ParametersSchema = new JObject
@@ -425,6 +435,21 @@ namespace AutoCADMepAi.Services.Cad
                             return true;
                         });
                         return JsonConvert.SerializeObject(new { success = true, zoomedTo = new { x, y } });
+                    }
+
+                    case "start_device_array":
+                    {
+                        await _dispatcher.RunOnMainThreadAsync(doc =>
+                        {
+                            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+                            doc.SendStringToExecute("MEPAI_ARRAY ", true, false, false);
+                            return true;
+                        });
+                        return JsonConvert.SerializeObject(new
+                        {
+                            success = true,
+                            message = "Đã khởi chạy lệnh Rải đèn. Hướng dẫn người dùng làm theo 5 bước ở dòng lệnh: chọn Block mẫu -> khu vực (ChuNhat/Polyline) -> số cột, số hàng -> khoảng cách tâm đèn đến tường (Enter bỏ qua) -> khoảng cách giữa 2 đèn (Enter bỏ qua) -> xem trước và xác nhận."
+                        });
                     }
 
                     case "draw_mep_schematic":

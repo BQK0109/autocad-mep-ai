@@ -4,7 +4,7 @@
     AutodeskProduct="AutoCAD"
     Name="PolaMEP Tool - AutoCAD MEP/ELV AI Assistant"
     Description="Trợ lý AI MEP/ELV v2.2.0 cho AutoCAD 2020-2026 (BOQ .xlsx, Mapping Block, Auto-Tagging, Auto-Legend, QA/QC, Sơ đồ nguyên lý, Auto-Update)"
-    AppVersion="2.2.0"
+    AppVersion="2.3.0"
     ProductType="Application"
     SupportedLocales="Enu"
     AppNameSpace="appstore.exchange.autodesk.com"
@@ -16,7 +16,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.1" SeriesMax="R23.1" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="2.2.0"
+        Version="2.3.0"
         ModuleName="./Contents/2020/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2020"
         LoadOnAutoCADStartup="True"
@@ -30,6 +30,7 @@
         <Command Local="MEPAI_QAQC" Global="MEPAI_QAQC" />
         <Command Local="MEPAI_CLEARQA" Global="MEPAI_CLEARQA" />
         <Command Local="MEPAI_SCHEMATIC" Global="MEPAI_SCHEMATIC" />
+        <Command Local="MEPAI_ARRAY" Global="MEPAI_ARRAY" />
       </Commands>
     </ComponentEntry>
   </Components>
@@ -39,7 +40,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="2.2.0"
+        Version="2.3.0"
         ModuleName="./Contents/2021-2024/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2021-2024"
         LoadOnAutoCADStartup="True"
@@ -53,6 +54,7 @@
         <Command Local="MEPAI_QAQC" Global="MEPAI_QAQC" />
         <Command Local="MEPAI_CLEARQA" Global="MEPAI_CLEARQA" />
         <Command Local="MEPAI_SCHEMATIC" Global="MEPAI_SCHEMATIC" />
+        <Command Local="MEPAI_ARRAY" Global="MEPAI_ARRAY" />
       </Commands>
     </ComponentEntry>
   </Components>
@@ -62,7 +64,7 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="2.2.0"
+        Version="2.3.0"
         ModuleName="./Contents/2025-2026/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2025-2026"
         LoadOnAutoCADStartup="True"
@@ -76,6 +78,7 @@
         <Command Local="MEPAI_QAQC" Global="MEPAI_QAQC" />
         <Command Local="MEPAI_CLEARQA" Global="MEPAI_CLEARQA" />
         <Command Local="MEPAI_SCHEMATIC" Global="MEPAI_SCHEMATIC" />
+        <Command Local="MEPAI_ARRAY" Global="MEPAI_ARRAY" />
       </Commands>
     </ComponentEntry>
   </Components>

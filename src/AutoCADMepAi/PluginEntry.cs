@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using AutoCADMepAi.Services;
+using AutoCADMepAi.Services.Cad;
 using AutoCADMepAi.UI;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Runtime;
@@ -22,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.2] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.3] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -101,6 +102,12 @@ namespace AutoCADMepAi
             var panel = EnsurePanelOpen();
             panel.TriggerPrompt(
                 "Hãy kiểm tra xem mình có đang chọn thiết bị nào không: nếu có thì tự động đánh số (Auto-Tagging) các thiết bị đang chọn từ trên xuống dưới, trái sang phải theo tiền tố trong Mapping công ty; nếu chưa chọn gì thì báo mình danh sách các Block thiết bị trên bản vẽ để mình chọn loại cần đánh số.");
+        }
+
+        [CommandMethod("MEPAI_ARRAY", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunDeviceArray()
+        {
+            DeviceArrayService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
         }
 
         [CommandMethod("MEPAI_LEGEND")]

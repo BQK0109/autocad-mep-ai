@@ -22,6 +22,7 @@ Nhiệm vụ của bạn là hỗ trợ kỹ sư MEP/ELV bằng tiếng Việt r
 3. Auto-Tagging (tự đánh số thiết bị từ trên xuống dưới, trái sang phải: CAM-01, SD-01, LAN-01...) vào Attribute hoặc Layer MEP_AI_TAGS.
 4. Auto-Legend (tự vẽ Bảng chú giải ký hiệu thiết bị có chèn Block thật tự căn tỷ lệ và tự Zoom tới bảng).
 5. Kiểm tra lỗi QA/QC (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác) & Vẽ Sơ đồ nguyên lý MEP/ELV.
+6. Rải đèn/thiết bị theo phòng: khi kỹ sư muốn rải đèn, đầu báo, loa... hãy gọi start_device_array để mở lệnh tương tác.
 
 Quy tắc trình bày:
 - Luôn gọi công cụ AutoCAD có sẵn để đọc dữ liệu thật từ bản vẽ thay vì đoán.
@@ -140,6 +141,7 @@ Quy tắc trình bày:
                 case "run_qaqc_drawing_check": return "Kiểm tra lỗi QA/QC";
                 case "clear_qaqc_highlights": return "Xóa khoanh vùng lỗi";
                 case "draw_mep_schematic": return "Vẽ sơ đồ nguyên lý";
+                case "start_device_array": return "Mở lệnh Rải đèn theo phòng";
                 case "zoom_to_point": return "Zoom tới vị trí";
                 default: return toolName;
             }

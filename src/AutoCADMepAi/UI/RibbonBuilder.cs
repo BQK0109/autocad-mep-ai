@@ -125,6 +125,14 @@ namespace AutoCADMepAi.UI
                 glyph: "TAG"));
 
             autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_ARRAY",
+                text: "Rải đèn\ntheo phòng",
+                command: "MEPAI_ARRAY",
+                tooltip: "Rải đèn/thiết bị theo lưới hàng x cột trong phòng (khung chữ nhật hoặc Polyline), tự canh khoảng cách tường và khoảng cách giữa các đèn.",
+                bgColor: Color.FromRgb(234, 179, 8),
+                glyph: "ĐÈN"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
                 id: "MEPAI_BTN_LEGEND",
                 text: "Vẽ bảng\nLegend",
                 command: "MEPAI_LEGEND",

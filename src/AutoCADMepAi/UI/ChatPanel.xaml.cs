@@ -142,6 +142,15 @@ namespace AutoCADMepAi.UI
             }
         }
 
+        private void ArrayDevices_Click(object sender, RoutedEventArgs e)
+        {
+            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+            doc.SendStringToExecute("MEPAI_ARRAY ", true, false, false);
+            StatusText.Text = "Đang chạy lệnh Rải đèn - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
+        }
+
         private void OpenMappingButton_Click(object sender, RoutedEventArgs e)
         {
             BlockMappingService.Load();

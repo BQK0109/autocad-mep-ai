@@ -79,7 +79,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Vertical" Margin="0,0,8,0">
-                <TextBlock Text="PolaMEP AI Assistant v2.2" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="PolaMEP AI Assistant v2.3" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -153,6 +153,7 @@
             <Button Content="Đánh số Auto-Tag" Style="{StaticResource QuickChip}"
                     Tag="Hãy kiểm tra xem mình có đang chọn thiết bị nào không: nếu có thì tự động đánh số (Auto-Tagging) các thiết bị đang chọn từ trên xuống dưới, trái sang phải; nếu chưa chọn thì liệt kê các loại Block để mình chọn đánh số."
                     Click="QuickAction_Click"/>
+            <Button Content="Rải đèn theo phòng" Style="{StaticResource QuickChip}" Click="ArrayDevices_Click"/>
             <Button Content="Vẽ bảng Legend" Style="{StaticResource QuickChip}"
                     Tag="Hãy tự động vẽ Bảng chú giải ký hiệu thiết bị MEP/ELV (Auto-Legend) từ bản vẽ hiện tại, có chèn Block ký hiệu thật và tên thiết bị chuẩn công ty."
                     Click="QuickAction_Click"/>
