@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.4.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.4.0/AutoCADMepAi-v3.4.0.zip",
-    "sha256":  "6f526f402c04f2480f0b3118d2c0662cd03170375819f0fc25c3c9989a6e708f",
-    "releaseNotes":  "Nâng cấp bộ Auto-Update ngầm không cần đóng AutoCAD (cài song song vào thư mục Contents_vX.Y.Z, không hiện cửa sổ CMD chờ, tự dọn bản cũ khi mở lại CAD)."
+    "version":  "3.4.1",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.4.1/AutoCADMepAi-v3.4.1.zip",
+    "sha256":  "858cfdd7cb8a47b66157ee336962d82f54ad7ad0716eee3d6fdb68128bcdcbf1",
+    "releaseNotes":  "Bỏ khung RibbonGallery có thanh cuộn và chuyển Logo vuông POLARIS sắc nét về sát mép phải thanh Ribbon (tự ẩn khi chuyển sang tab khác)."
 }
