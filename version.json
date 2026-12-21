@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.5.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.5.0/AutoCADMepAi-v3.5.0.zip",
-    "sha256":  "b7c4dee9a0e483154d61090068baf59f953cef91a53f22159e7240e11166caef",
-    "releaseNotes":  "v3.5.0: Fix logo POLARIS goc phai Ribbon; Bo 3 tinh nang Co (Rai Sprinkler TCVN 7336, Duct Sizer HVAC ve ong 2 net, Pipe Sizer Cap thoat nuoc); Bo 3 tien ich Ho so lon (Auto Drawing List CAD+Excel, Sua loi Font TCVN3/VNI-\u003eUnicode 1-click, Auto MLeader)."
+    "version":  "3.6.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.6.0/AutoCADMepAi-v3.6.0.zip",
+    "sha256":  "f8ac83716b0147f774fe4e1eae29ebb7b23c92893b5a66d776178ed505ec720e",
+    "releaseNotes":  "v3.6.0: Kien truc Hot-Reload 2 DLL (AutoCADMepAi.dll Loader + PolaMep.Core.dll) — Cap nhat phien ban moi tuc thi trong 1 giay KHONG can khoi dong lai AutoCAD!"
 }
