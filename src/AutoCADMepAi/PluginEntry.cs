@@ -29,7 +29,7 @@ namespace AutoCADMepAi
             RibbonBuilder.Register();
 
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.7.1] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.7.2] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
 
             if (reopenChat)
             {

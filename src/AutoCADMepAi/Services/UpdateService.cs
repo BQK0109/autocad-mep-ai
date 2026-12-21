@@ -38,7 +38,7 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.7.1";
+        public const string CurrentVersion = "3.7.2";
 
         /// <summary>
         /// Đường dẫn file PolaMep.Core.dll đang chạy (do Loader truyền vào khi nạp từ RAM byte[]).
@@ -85,8 +85,19 @@ namespace AutoCADMepAi.Services
                     : Assembly.GetExecutingAssembly().Location;
                 if (string.IsNullOrWhiteSpace(asmLoc)) return;
                 var currentAsmPath = Path.GetFullPath(asmLoc);
+                var pkgXmlPath = Path.Combine(bundleRoot, "PackageContents.xml");
+                string activePkgXml = File.Exists(pkgXmlPath) ? File.ReadAllText(pkgXmlPath, Encoding.UTF8) : "";
+
                 foreach (var dir in Directory.GetDirectories(bundleRoot, "Contents*"))
                 {
+                    var dirName = Path.GetFileName(dir);
+                    // Tuyệt đối KHÔNG xóa thư mục đang được PackageContents.xml trỏ tới!
+                    if (!string.IsNullOrEmpty(dirName) &&
+                        activePkgXml.IndexOf($"/{dirName}/", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        continue;
+                    }
+
                     var fullDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                     if (currentAsmPath.StartsWith(fullDir, StringComparison.OrdinalIgnoreCase))
                     {
