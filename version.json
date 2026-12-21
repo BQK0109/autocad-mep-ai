@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.6.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.6.0/AutoCADMepAi-v3.6.0.zip",
-    "sha256":  "f8ac83716b0147f774fe4e1eae29ebb7b23c92893b5a66d776178ed505ec720e",
-    "releaseNotes":  "v3.6.0: Kien truc Hot-Reload 2 DLL (AutoCADMepAi.dll Loader + PolaMep.Core.dll) — Cap nhat phien ban moi tuc thi trong 1 giay KHONG can khoi dong lai AutoCAD!"
+    "version":  "3.6.1",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.6.1/AutoCADMepAi-v3.6.1.zip",
+    "sha256":  "a7bd4ef86498a0a31238127eb4ecff654e6d88b45966b91c8615b05368da39cf",
+    "releaseNotes":  "v3.6.1: Fix triet de loi crash AutoCAD (Send Report) khi bam Always Load tren AutoCAD 2021/2022 va may cong ty (bien dich chuan SDK R24.0 tuong thich tien 2021-2024, tu go khoa Zone.Identifier, nap an toan tren Idle)."
 }
