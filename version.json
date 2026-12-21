@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.0.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.0.0/AutoCADMepAi-v3.0.0.zip",
-    "sha256":  "d84b5c31b8da648cb793a98cf52781e97106766a2556b2fbe7b8883ec8341b3e",
-    "releaseNotes":  "PolaMEP Tool v3.0.0 - Nâng cấp lớn 5 tính năng: So sánh 2 bản vẽ (CAD Diff Rev1/Rev2 + Excel chênh lệch), In PDF hàng loạt tự động (Batch Plot), Dọn \u0026 Chuẩn hóa Layer 1-click (Overkill + Mapping), Tự lập Bảng phụ tải Tủ điện (Load Schedule .xlsx) và Tính cấu hình hệ ELV (NVR 30 ngày, Switch PoE, Amply PA, UPS .xlsx)."
+    "version":  "3.1.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.1.0/AutoCADMepAi-v3.1.0.zip",
+    "sha256":  "57eaa86f9cab274e198bf644cc9cd7a351f067a04d7566408e7e307ea3353cd5",
+    "releaseNotes":  "PolaMEP Tool v3.1.0: Xuất Thuyết minh Thiết kế Word (.docx) đồng bộ BOQ/Phụ tải/ELV, Bảng tính độ rọi Lux trực quan (WPF - TCVN 7114), Thư viện 12 Block MEP/ELV chuẩn có Attribute ID, Tra cứu nhanh TCVN/QCVN, Đồng bộ Mapping Team 1-click, kèm khung PolaMepRevit \u0026 PolaMepServer."
 }
