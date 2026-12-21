@@ -1,0 +1,106 @@
+<Window x:Class="AutoCADMepAi.UI.CableTraySizerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PolaMEP — Tính tiết diện Máng cáp / Thang cáp (Cable Tray Sizer)"
+        Width="490" Height="560"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#1E1E22" Foreground="#F0F0F5" FontFamily="Segoe UI" FontSize="13">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HeaderTitle" Text="Tính kích thước Máng / Thang cáp (TCVN 9207 / IEC ≤ 40%)"
+                   FontSize="14.5" FontWeight="Bold" Foreground="#93C5FD" Margin="0,0,0,10"/>
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Cat6 UTP (Ø6.2mm):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="Cat6Box" Text="8" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Chống cháy 2x1.5 (Ø8.5):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="FireBox" Text="2" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Cáp quang 4FO (Ø9mm):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="FiberBox" Text="2" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="CXV 3x2.5 (Ø10.5mm):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="Cxv25Box" Text="4" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="CXV 4x16 (Ø21mm):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="Cxv16Box" Text="2" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="CXV 4x50 (Ø32mm):" FontSize="11.5" Foreground="#CBD5E1"/>
+                <TextBox x:Name="Cxv50Box" Text="1" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Chiều cao máng H (mm):" FontSize="12" Foreground="#CBD5E1"/>
+                <ComboBox x:Name="HeightCombo" Margin="0,4,0,0" SelectionChanged="Inputs_Changed">
+                    <ComboBoxItem Content="50 mm (Máng nhẹ / ELV)" Tag="50"/>
+                    <ComboBoxItem Content="75 mm" Tag="75"/>
+                    <ComboBoxItem Content="100 mm (Phổ biến)" Tag="100" IsSelected="True"/>
+                    <ComboBoxItem Content="150 mm (Trục chính)" Tag="150"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Hệ số lấp đầy tối đa (%):" FontSize="12" Foreground="#CBD5E1"/>
+                <ComboBox x:Name="FillCombo" Margin="0,4,0,0" SelectionChanged="Inputs_Changed">
+                    <ComboBoxItem Content="40% (Chuẩn Điện TCVN 9207)" Tag="40" IsSelected="True"/>
+                    <ComboBoxItem Content="50% (Chuẩn ELV / Data)" Tag="50"/>
+                    <ComboBoxItem Content="30% (Dự phòng mở rộng cao)" Tag="30"/>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="4" Background="#172554" BorderBrush="#63B3ED" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock x:Name="ResultTitle" Text="KẾT QUẢ CHỌN MÁNG CÁP / THANG CÁP" FontWeight="Bold" Foreground="#BFDBFE" Margin="0,0,0,6"/>
+                <TextBlock x:Name="SizeBigText" Text="CT 200 × 100 mm" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,0,0,6"/>
+                <TextBlock x:Name="ResultDetailText" Text="" Foreground="#E2E8F0" FontSize="12.5" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CloseBtn" Content="Đóng" Width="80" Padding="8,6" Margin="0,0,8,0"
+                    Background="#2D2D34" Foreground="White" BorderBrush="#42424D" Click="Close_Click"/>
+            <Button x:Name="DrawBtn" Content="Vẽ máng cáp 2 nét trên CAD" Padding="14,6"
+                    Background="#1D4ED8" Foreground="White" FontWeight="SemiBold" BorderBrush="#63B3ED" Click="Draw_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

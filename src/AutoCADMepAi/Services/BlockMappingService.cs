@@ -37,6 +37,16 @@ namespace AutoCADMepAi.Models
         /// Loại cáp/ống mặc định ghi chú (VD: "Cat6 UTP", "Chống cháy 2x1.5mm2").
         /// </summary>
         public string DefaultCable { get; set; } = "";
+
+        /// <summary>
+        /// Đơn giá vật tư tham khảo (VNĐ) dùng cho Dự toán Khái toán 1-click.
+        /// </summary>
+        public double MaterialUnitPriceVnd { get; set; } = 0;
+
+        /// <summary>
+        /// Đơn giá nhân công lắp đặt tham khảo (VNĐ) dùng cho Dự toán Khái toán 1-click.
+        /// </summary>
+        public double LaborUnitPriceVnd { get; set; } = 0;
     }
 
     public class CompanyBoqConfig

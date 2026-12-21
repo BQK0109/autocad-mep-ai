@@ -2,9 +2,9 @@
 ; Cài đặt trực tiếp vào %APPDATA%\Autodesk\ApplicationPlugins\AutoCADMepAi.bundle (không cần quyền Admin)
 
 #define MyAppName "PolaMEP Tool"
-#define MyAppVersion "3.6.1"
+#define MyAppVersion "3.7.0"
 #define MyAppPublisher "Polaris Consultants"
-#define BundleSource "..\dist\v3.6.1\AutoCADMepAi.bundle"
+#define BundleSource "..\dist\v3.7.0\AutoCADMepAi.bundle"
 
 [Setup]
 AppId={{7E4A6D21-9A2B-4E11-8B84-9E5C1D2A2023}

@@ -143,24 +143,34 @@ namespace AutoCADMepAi.UI
                 "Bóc khối lượng MEP/ELV theo Mapping công ty và xuất Excel (.xlsx) 3 Sheet.",
                 "Extract MEP/ELV quantities using Company Mapping and export a 3-sheet Excel (.xlsx).", "boq"));
 
-            p2.Items.Add(CreateVectorButton("MEPAI_BTN_MAPPING", "Mapping\nBlock", "Block\nMapping", "MEPAI_MAPPING",
-                "Mở bảng từ điển Mapping Block chuẩn công ty (tên Block CAD ↔ tên BOQ).",
-                "Open the Company Block Mapping dictionary (CAD Block ↔ Standard BOQ name).", "mapping"));
+            p2.Items.Add(CreateVectorButton("MEPAI_BTN_COST", "Dự toán\nKhái toán", "Cost\nEstimate", "MEPAI_COST",
+                "Lập Bảng Khái toán Dự toán MEP/ELV 1-click (Vật tư + Nhân công + VAT 10%) ra Excel.",
+                "1-click MEP/ELV Cost Estimate (.xlsx) with Material, Labor & 10% VAT formulas.", "cost"));
 
-            p2.Items.Add(CreateVectorButton("MEPAI_BTN_LOAD", "Phụ tải\nTủ điện", "Load\nSchedule", "MEPAI_LOAD",
-                "Tự lập Bảng phụ tải Tủ điện (TCVN 9206) ra Excel: công suất, Ks, CB & cáp.",
-                "Generate an Electrical Load Schedule (.xlsx) with kW, Ks, breaker & cable sizing.", "load"));
+            p2.Items.Add(CreateStackedRow(
+                CreateSmallVectorButton("MEPAI_BTN_MAPPING", "Mapping Block", "Block Mapping", "MEPAI_MAPPING",
+                    "Mở bảng từ điển Mapping Block & Đơn giá chuẩn công ty.",
+                    "Open the Company Block Mapping & Unit Price dictionary.", "mapping"),
+                CreateSmallVectorButton("MEPAI_BTN_LOAD", "Phụ tải Tủ điện", "Load Schedule", "MEPAI_LOAD",
+                    "Tự lập Bảng phụ tải Tủ điện (TCVN 9206) ra Excel: công suất, Ks, CB & cáp.",
+                    "Generate an Electrical Load Schedule (.xlsx) with kW, Ks, breaker & cable sizing.", "load"),
+                CreateSmallVectorButton("MEPAI_BTN_ELVCALC", "Cấu hình hệ ELV", "ELV Sizing", "MEPAI_ELVCALC",
+                    "Tính băng thông Camera, ổ cứng NVR 30 ngày, Switch PoE (+20%), Amply PA & UPS.",
+                    "Calculate CCTV bandwidth, 30-day NVR storage, PoE Switch (+20%), PA Amp & UPS.", "elv")));
 
-            p2.Items.Add(CreateVectorButton("MEPAI_BTN_ELVCALC", "Cấu hình\nhệ ELV", "ELV\nSizing", "MEPAI_ELVCALC",
-                "Tính băng thông Camera, ổ cứng NVR 30 ngày, Switch PoE (+20%), Amply PA & UPS.",
-                "Calculate CCTV bandwidth, 30-day NVR storage, PoE Switch (+20%), PA Amp & UPS.", "elv"));
-
-            p2.Items.Add(CreateVectorButton("MEPAI_BTN_SPEC", "Thuyết minh\n(.docx)", "Design Spec\n(.docx)", "MEPAI_SPEC",
-                "Xuất Thuyết minh Thiết kế Word (.docx) đồng bộ số liệu BOQ, Phụ tải & ELV.",
-                "Export a technical Design Specification Word (.docx) synced with BOQ & calculations.", "doc"));
+            p2.Items.Add(CreateStackedRow(
+                CreateSmallVectorButton("MEPAI_BTN_TRAY", "Máng cáp 40%", "Cable Tray", "MEPAI_TRAY",
+                    "Tính tiết diện Máng / Thang cáp (lấp đầy ≤ 40% TCVN 9207) & vẽ máng 2 nét trên CAD.",
+                    "Size Cable Tray/Ladder (≤ 40% fill) and draw 2-line cable tray on CAD.", "tray"),
+                CreateSmallVectorButton("MEPAI_BTN_VDROP", "Tính Sụt áp ΔU%", "Voltage Drop", "MEPAI_VDROP",
+                    "Kiểm tra Sụt áp ΔU% (≤ 3%/5%) & ngắn mạch cuối tuyến (đo trực tiếp từ Polyline CAD).",
+                    "Check Voltage Drop ΔU% & short-circuit current (measure length directly from CAD).", "vdrop"),
+                CreateSmallVectorButton("MEPAI_BTN_SPEC", "Thuyết minh (.docx)", "Design Spec (.docx)", "MEPAI_SPEC",
+                    "Xuất Thuyết minh Thiết kế Word (.docx) đồng bộ số liệu BOQ, Phụ tải & ELV.",
+                    "Export a technical Design Specification Word (.docx) synced with BOQ & calculations.", "doc")));
             tab.Panels.Add(new RibbonPanel { Source = p2 });
 
-            // Panel 3: Cơ — HVAC / PCCC / Cấp thoát nước (v3.5)
+            // Panel 3: Cơ — HVAC / PCCC / Cấp thoát nước
             var pMech = CreatePanel("Cơ: HVAC • PCCC • CTN", "Mech: HVAC • Fire • Plumb");
             pMech.Items.Add(CreateVectorButton("MEPAI_BTN_SPRINKLER", "Rải đầu phun\nSprinkler", "Sprinkler\nArray", "MEPAI_SPRINKLER",
                 "Rải lưới đầu phun Sprinkler chữa cháy theo TCVN 7336 (9-12m²/đầu) và tự nối ống nhánh vào ống trục.",
@@ -170,9 +180,16 @@ namespace AutoCADMepAi.UI
                 "Tính nhanh kích thước ống gió HVAC (CMH, m/s, tổn thất Pa/m) và vẽ ống 2 nét + ghi chú trên CAD.",
                 "Calculate HVAC duct dimensions (CMH, m/s, Pa/m) and draw 2-line ducts with labels on CAD.", "duct"));
 
-            pMech.Items.Add(CreateVectorButton("MEPAI_BTN_PIPE", "Ống Cấp\nthoát nước", "Plumbing\nPipe Sizer", "MEPAI_PIPE",
-                "Đếm thiết bị vệ sinh (WC, Lavabo, tiểu nam, phễu thu) → tính lưu lượng & chọn ống cấp PPR / thoát uPVC.",
-                "Count sanitary fixtures → calculate flow rate & recommend PPR supply / uPVC drainage pipes.", "pipe"));
+            pMech.Items.Add(CreateStackedRow(
+                CreateSmallVectorButton("MEPAI_BTN_PIPE", "Ống Cấp thoát nước", "Plumbing Pipe Sizer", "MEPAI_PIPE",
+                    "Đếm thiết bị vệ sinh → tính lưu lượng & chọn ống cấp PPR / thoát uPVC.",
+                    "Count sanitary fixtures → calculate flow rate & PPR/uPVC pipe sizes.", "pipe"),
+                CreateSmallVectorButton("MEPAI_BTN_RISER", "Vẽ Trục đứng Riser", "Auto Riser Diagram", "MEPAI_RISER",
+                    "Nhập số tầng Hầm + Nổi & hệ thống → tự dựng Sơ đồ Nguyên lý Trục đứng chuẩn cao độ.",
+                    "Enter floors & MEP system → auto-draw vertical Riser Diagram with floor elevations.", "riser"),
+                CreateSmallVectorButton("MEPAI_BTN_FIRECHECK", "Thẩm duyệt PCCC", "Fire Safety Audit", "MEPAI_FIRECHECK",
+                    "Kiểm tra khoảng cách đầu báo cháy, Sprinkler, nút nhấn (≤45m), họng nước (≤60m) + Excel.",
+                    "Audit fire detectors, sprinklers, MCPs (≤45m) & hydrants (≤60m) + Excel report.", "firecheck")));
             tab.Panels.Add(new RibbonPanel { Source = pMech });
 
             // Panel 4: Tự động hóa Bản vẽ
@@ -214,23 +231,30 @@ namespace AutoCADMepAi.UI
 
             tab.Panels.Add(new RibbonPanel { Source = p3 });
 
-            // Panel 5: Kiểm soát & Bàn giao Hồ sơ
-            var p4 = CreatePanel("Kiểm soát & Bàn giao", "Doc Control & Handover");
+            // Panel 5: Kiểm soát & Phối hợp Hồ sơ
+            var p4 = CreatePanel("Phối hợp & Bàn giao", "Coord & Handover");
+            p4.Items.Add(CreateVectorButton("MEPAI_BTN_SLEEVE", "Đục lỗ mở\nXuyên tường", "Auto\nSleeves", "MEPAI_SLEEVE",
+                "Quét ống gió/ống PCCC/máng cáp cắt tường-dầm → đặt ký hiệu SL-01 & xuất Bảng Lỗ mở Excel.",
+                "Detect MEP-wall intersections → place sleeve tags (SL-01) & export Opening Schedule Excel.", "sleeve"));
+
+            p4.Items.Add(CreateVectorButton("MEPAI_BTN_CLASH", "Xung đột 2D\nMặt bằng", "2D MEP\nClash", "MEPAI_CLASH",
+                "Quét nhanh thiết bị trần (đèn, sprinkler, miệng gió, báo cháy) bị đè nhau hoặc cách < 300mm.",
+                "Quick 2D clash check for ceiling devices overlapping or closer than 300mm.", "clash"));
+
             p4.Items.Add(CreateVectorButton("MEPAI_BTN_DWGLIST", "Danh mục\nBản vẽ", "Drawing\nList", "MEPAI_DWGLIST",
                 "Quét khung tên trong 1 file hoặc cả thư mục .dwg → xuất Bảng Mục lục trên CAD & Excel (.xlsx).",
                 "Scan titleblocks in current DWG or an entire folder → export CAD Drawing List Table & Excel.", "dwglist"));
 
-            p4.Items.Add(CreateVectorButton("MEPAI_BTN_FIXFONT", "Sửa lỗi\nFont VN", "Fix VN\nFonts", "MEPAI_FIXFONT",
-                "Chuyển mã 1-click toàn bộ Text, MText, Attribute lỗi font TCVN3 (.Vn*) / VNI → Unicode sạch sẽ.",
-                "1-click convert legacy TCVN3 (.Vn*) / VNI Text, MText & Attributes to clean Unicode.", "font"));
-
-            p4.Items.Add(CreateVectorButton("MEPAI_BTN_QAQC", "Kiểm tra\nQA/QC", "QA/QC\nCheck", "MEPAI_QAQC",
-                "Quét lỗi bản vẽ (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác).",
-                "Scan drawing for duplicate blocks, wrong layers, empty attributes & zero-length lines.", "qaqc"));
-
-            p4.Items.Add(CreateVectorButton("MEPAI_BTN_BATCHPDF", "In PDF\nhàng loạt", "Batch\nPlot PDF", "MEPAI_BATCHPDF",
-                "Quét tất cả khung tên trong ModelSpace và tự động xuất hàng loạt file PDF.",
-                "Scan all titleblocks in ModelSpace and batch export named PDF sheets.", "pdf"));
+            p4.Items.Add(CreateStackedRow(
+                CreateSmallVectorButton("MEPAI_BTN_FIXFONT", "Sửa lỗi Font VN", "Fix VN Fonts", "MEPAI_FIXFONT",
+                    "Chuyển mã 1-click toàn bộ Text, MText, Attribute lỗi font TCVN3 (.Vn*) / VNI → Unicode.",
+                    "1-click convert legacy TCVN3 / VNI Text, MText & Attributes to clean Unicode.", "font"),
+                CreateSmallVectorButton("MEPAI_BTN_QAQC", "Kiểm tra QA/QC", "QA/QC Check", "MEPAI_QAQC",
+                    "Quét lỗi bản vẽ (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác).",
+                    "Scan drawing for duplicate blocks, wrong layers, empty attributes & zero-length lines.", "qaqc"),
+                CreateSmallVectorButton("MEPAI_BTN_BATCHPDF", "In PDF hàng loạt", "Batch Plot PDF", "MEPAI_BATCHPDF",
+                    "Quét tất cả khung tên trong ModelSpace và tự động xuất hàng loạt file PDF.",
+                    "Scan all titleblocks in ModelSpace and batch export named PDF sheets.", "pdf")));
 
             p4.Items.Add(CreateStackedRow(
                 CreateSmallVectorButton("MEPAI_BTN_DIFF", "So sánh Rev1/Rev2", "Compare Rev1/Rev2", "MEPAI_DIFF",
@@ -527,10 +551,54 @@ namespace AutoCADMepAi.UI
                         break;
 
                     case "font":
-                        // Chữ A chuyển mã Font Unicode
                         dc.DrawLine(stroke, new Point(s * 0.26, s * 0.76), new Point(s * 0.50, s * 0.22));
                         dc.DrawLine(stroke, new Point(s * 0.50, s * 0.22), new Point(s * 0.74, s * 0.76));
                         dc.DrawLine(thinStroke, new Point(s * 0.35, s * 0.58), new Point(s * 0.65, s * 0.58));
+                        break;
+
+                    case "tray":
+                        dc.DrawLine(stroke, new Point(s * 0.18, s * 0.30), new Point(s * 0.82, s * 0.30));
+                        dc.DrawLine(stroke, new Point(s * 0.18, s * 0.70), new Point(s * 0.82, s * 0.70));
+                        dc.DrawLine(thinStroke, new Point(s * 0.34, s * 0.30), new Point(s * 0.34, s * 0.70));
+                        dc.DrawLine(thinStroke, new Point(s * 0.50, s * 0.30), new Point(s * 0.50, s * 0.70));
+                        dc.DrawLine(thinStroke, new Point(s * 0.66, s * 0.30), new Point(s * 0.66, s * 0.70));
+                        break;
+
+                    case "vdrop":
+                        dc.DrawLine(stroke, new Point(s * 0.22, s * 0.28), new Point(s * 0.76, s * 0.72));
+                        dc.DrawLine(stroke, new Point(s * 0.58, s * 0.72), new Point(s * 0.76, s * 0.72));
+                        dc.DrawLine(stroke, new Point(s * 0.76, s * 0.54), new Point(s * 0.76, s * 0.72));
+                        break;
+
+                    case "riser":
+                        dc.DrawLine(stroke, new Point(s * 0.34, s * 0.18), new Point(s * 0.34, s * 0.82));
+                        dc.DrawLine(thinStroke, new Point(s * 0.20, s * 0.30), new Point(s * 0.80, s * 0.30));
+                        dc.DrawLine(thinStroke, new Point(s * 0.20, s * 0.52), new Point(s * 0.80, s * 0.52));
+                        dc.DrawLine(thinStroke, new Point(s * 0.20, s * 0.74), new Point(s * 0.80, s * 0.74));
+                        break;
+
+                    case "sleeve":
+                        dc.DrawRoundedRectangle(null, stroke, new Rect(s * 0.22, s * 0.22, s * 0.56, s * 0.56), s * 0.05, s * 0.05);
+                        dc.DrawLine(thinStroke, new Point(s * 0.22, s * 0.22), new Point(s * 0.78, s * 0.78));
+                        dc.DrawLine(thinStroke, new Point(s * 0.78, s * 0.22), new Point(s * 0.22, s * 0.78));
+                        break;
+
+                    case "clash":
+                        dc.DrawEllipse(null, stroke, new Point(s * 0.40, s * 0.50), s * 0.22, s * 0.22);
+                        dc.DrawEllipse(null, stroke, new Point(s * 0.60, s * 0.50), s * 0.22, s * 0.22);
+                        break;
+
+                    case "cost":
+                        dc.DrawEllipse(null, stroke, new Point(s * 0.50, s * 0.50), s * 0.28, s * 0.28);
+                        dc.DrawLine(stroke, new Point(s * 0.50, s * 0.32), new Point(s * 0.50, s * 0.68));
+                        dc.DrawLine(thinStroke, new Point(s * 0.40, s * 0.44), new Point(s * 0.60, s * 0.44));
+                        dc.DrawLine(thinStroke, new Point(s * 0.40, s * 0.56), new Point(s * 0.60, s * 0.56));
+                        break;
+
+                    case "firecheck":
+                        dc.DrawRoundedRectangle(null, stroke, new Rect(s * 0.24, s * 0.20, s * 0.52, s * 0.60), s * 0.14, s * 0.14);
+                        dc.DrawLine(stroke, new Point(s * 0.36, s * 0.50), new Point(s * 0.46, s * 0.62));
+                        dc.DrawLine(stroke, new Point(s * 0.46, s * 0.62), new Point(s * 0.66, s * 0.38));
                         break;
 
                     case "tag":

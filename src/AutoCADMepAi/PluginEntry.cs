@@ -25,7 +25,7 @@ namespace AutoCADMepAi
             RibbonBuilder.Register();
 
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.6.1] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.7.0] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
 
             if (reopenChat)
             {
@@ -281,6 +281,50 @@ namespace AutoCADMepAi
         public static void RunAutoMLeaderCommand()
         {
             AutoMLeaderService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        public static void RunCableTrayCommand()
+        {
+            var win = new CableTraySizerWindow();
+            if (win.ShowDialog() == true && win.DrawRequested && win.LastResult != null)
+            {
+                CableTrayService.DrawDoubleLineTrayInteractive(Application.DocumentManager.MdiActiveDocument, win.LastResult);
+            }
+        }
+
+        public static void RunVoltageDropCommand()
+        {
+            var win = new VoltageDropWindow();
+            win.ShowDialog();
+        }
+
+        public static void RunRiserDiagramCommand()
+        {
+            var win = new RiserDiagramWindow();
+            if (win.ShowDialog() == true && win.ResultSpec != null)
+            {
+                RiserDiagramService.DrawRiserInteractive(Application.DocumentManager.MdiActiveDocument, win.ResultSpec);
+            }
+        }
+
+        public static void RunAutoSleeveCommand()
+        {
+            SleeveOpeningService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        public static void RunMepClashCommand()
+        {
+            MepClashService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        public static void RunCostEstimateCommand()
+        {
+            CostEstimateService.GenerateCostEstimate(Application.DocumentManager.MdiActiveDocument, 10.0);
+        }
+
+        public static void RunFireAuditCommand()
+        {
+            FireSafetyAuditService.RunAudit(Application.DocumentManager.MdiActiveDocument);
         }
     }
 }

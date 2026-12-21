@@ -388,5 +388,26 @@ namespace PolaMepLoader
 
         [CommandMethod("MEPAI_MLEADER", CommandFlags.Modal | CommandFlags.Redraw)]
         public static void CmdMLeader() => InvokeCore("RunAutoMLeaderCommand");
+
+        [CommandMethod("MEPAI_TRAY", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void CmdTray() => InvokeCore("RunCableTrayCommand");
+
+        [CommandMethod("MEPAI_VDROP", CommandFlags.Modal)]
+        public static void CmdVDrop() => InvokeCore("RunVoltageDropCommand");
+
+        [CommandMethod("MEPAI_RISER", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void CmdRiser() => InvokeCore("RunRiserDiagramCommand");
+
+        [CommandMethod("MEPAI_SLEEVE", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void CmdSleeve() => InvokeCore("RunAutoSleeveCommand");
+
+        [CommandMethod("MEPAI_CLASH", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void CmdClash() => InvokeCore("RunMepClashCommand");
+
+        [CommandMethod("MEPAI_COST", CommandFlags.Modal)]
+        public static void CmdCost() => InvokeCore("RunCostEstimateCommand");
+
+        [CommandMethod("MEPAI_FIRECHECK", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void CmdFireCheck() => InvokeCore("RunFireAuditCommand");
     }
 }

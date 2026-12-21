@@ -170,6 +170,157 @@ namespace AutoCADMepAi.Services
             return filePath;
         }
 
+        public static string ExportOpeningScheduleWorkbook(
+            SleeveOpeningReport report,
+            CompanyBoqConfig config,
+            string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName) ? "POLARIS CONSULTANTS" : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 12.0, 22.0, 16.0, 14.0, 22.0, 22.0, 14.0, 14.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BẢNG THỐNG KÊ LỖ MỞ XUYÊN TƯỜNG / SÀN (OPENING SCHEDULE)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Bản vẽ: {report.DrawingName} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số lỗ mở: {report.Openings.Count}", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("MÃ LỖ MỞ", 2), CellStr("HỆ THỐNG MEP", 2),
+                CellStr("KÍCH THƯỚC", 2), CellStr("CAO ĐỘ BOP", 2), CellStr("LAYER MEP", 2),
+                CellStr("LAYER TƯỜNG/DẦM", 2), CellStr("TỌA ĐỘ X", 2), CellStr("TỌA ĐỘ Y", 2)
+            });
+
+            int idx = 1;
+            foreach (var o in report.Openings)
+            {
+                AppendRow(sb, row++, new[]
+                {
+                    CellNum(idx++, 3), CellStr(o.Code, 3), CellStr(o.SystemType, 3),
+                    CellStr(o.SizeText, 3), CellStr(o.ElevationBop, 3), CellStr(o.MepLayer, 3),
+                    CellStr(o.WallLayer, 3), CellNum(o.X, 3), CellNum(o.Y, 3)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("BANG LO MO", sb.ToString()) });
+            return filePath;
+        }
+
+        public static string ExportCostEstimateWorkbook(
+            CostEstimateReport report,
+            CompanyBoqConfig config,
+            string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName) ? "POLARIS CONSULTANTS" : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 16.0, 34.0, 8.0, 10.0, 16.0, 16.0, 18.0, 18.0, 20.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BẢNG KHÁI TOÁN DỰ TOÁN MEP/ELV (COST ESTIMATE)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Bản vẽ: {report.DrawingName} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm} | Đơn vị tiền tệ: VNĐ", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Hệ thống", 2), CellStr("Tên thiết bị / Hạng mục", 2),
+                CellStr("ĐVT", 2), CellStr("SL", 2), CellStr("ĐG Vật tư", 2),
+                CellStr("ĐG Nhân công", 2), CellStr("Thành tiền VT", 2), CellStr("Thành tiền NC", 2),
+                CellStr("Tổng cộng", 2)
+            });
+
+            int startRow = row;
+            int idx = 1;
+            foreach (var l in report.Lines)
+            {
+                int ri = row++;
+                AppendRow(sb, ri, new[]
+                {
+                    CellNum(idx++, 3), CellStr(l.SystemGroup, 3), CellStr(l.DisplayName, 3),
+                    CellStr(l.Unit, 3), CellNum(l.Quantity, 3), CellNum(l.MaterialUnitPriceVnd, 3),
+                    CellNum(l.LaborUnitPriceVnd, 3),
+                    CellFormula($"E{ri}*F{ri}", 3),
+                    CellFormula($"E{ri}*G{ri}", 3),
+                    CellFormula($"H{ri}+I{ri}", 3)
+                });
+            }
+
+            if (report.Lines.Count > 0)
+            {
+                int endRow = row - 1;
+                int subRow = row++;
+                AppendRow(sb, subRow, new[]
+                {
+                    CellStr("", 4), CellStr("", 4), CellStr("CỘNG TRƯỚC THUẾ VAT", 4),
+                    CellStr("", 4), CellFormula($"SUM(E{startRow}:E{endRow})", 4), CellStr("", 4), CellStr("", 4),
+                    CellFormula($"SUM(H{startRow}:H{endRow})", 4),
+                    CellFormula($"SUM(I{startRow}:I{endRow})", 4),
+                    CellFormula($"SUM(J{startRow}:J{endRow})", 4)
+                });
+
+                int vatRow = row++;
+                double vatRate = report.VatPercent / 100.0;
+                AppendRow(sb, vatRow, new[]
+                {
+                    CellStr("", 3), CellStr("", 3), CellStr($"Thuế GTGT (VAT {report.VatPercent:0}%)", 3),
+                    CellStr("", 3), CellStr("", 3), CellStr("", 3), CellStr("", 3), CellStr("", 3), CellStr("", 3),
+                    CellFormula($"ROUND(J{subRow}*{vatRate.ToString(CultureInfo.InvariantCulture)},0)", 3)
+                });
+
+                int grandRow = row++;
+                AppendRow(sb, grandRow, new[]
+                {
+                    CellStr("", 4), CellStr("", 4), CellStr("TỔNG CỘNG GIÁ TRỊ DỰ TOÁN (ĐÃ GỒM VAT)", 4),
+                    CellStr("", 4), CellStr("", 4), CellStr("", 4), CellStr("", 4), CellStr("", 4), CellStr("", 4),
+                    CellFormula($"J{subRow}+J{vatRow}", 4)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("DU TOAN MEP ELV", sb.ToString()) });
+            return filePath;
+        }
+
+        public static string ExportFireAuditWorkbook(
+            FireSafetyAuditReport report,
+            CompanyBoqConfig config,
+            string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName) ? "POLARIS CONSULTANTS" : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 32.0, 28.0, 12.0, 18.0, 18.0, 12.0, 16.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BÁO CÁO KIỂM TRA THẨM DUYỆT PCCC (QCVN 06 / TCVN 5738 & 7336)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Bản vẽ: {report.DrawingName} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm}", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Hạng mục kiểm tra PCCC", 2), CellStr("Tiêu chuẩn áp dụng", 2),
+                CellStr("Số lượng", 2), CellStr("Khoảng cách chuẩn (m)", 2), CellStr("Max thực tế (m)", 2),
+                CellStr("Số điểm vượt", 2), CellStr("KẾT LUẬN", 2)
+            });
+
+            int idx = 1;
+            foreach (var r in report.Rules)
+            {
+                AppendRow(sb, row++, new[]
+                {
+                    CellNum(idx++, 3), CellStr(r.Category, 3), CellStr(r.StandardRef, 3),
+                    CellNum(r.DeviceCount, 3), CellNum(r.MaxAllowedSpacingM, 3), CellNum(r.MaxFoundSpacingM, 3),
+                    CellNum(r.Violations, 3), CellStr(r.Status, 4)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("THAM DUYET PCCC", sb.ToString()) });
+            return filePath;
+        }
+
         public static string ExportLoadScheduleWorkbook(LoadScheduleReport report, CompanyBoqConfig config, string filePath)
         {
             if (File.Exists(filePath)) File.Delete(filePath);

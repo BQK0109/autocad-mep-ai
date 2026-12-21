@@ -408,6 +408,56 @@ namespace AutoCADMepAi.Services.Cad
                         ["type"] = "object",
                         ["properties"] = new JObject()
                     }
+                },
+                new ToolDefinition
+                {
+                    Name = "generate_cost_estimate",
+                    Description = "Lập Bảng Khái toán Dự toán MEP/ELV 1-click (Vật tư + Nhân công + VAT 10%) từ BOQ bản vẽ hiện tại và xuất Excel (.xlsx).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["vat_percent"] = new JObject { ["type"] = "number", ["description"] = "Thuế VAT %, mặc định 10." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "check_mep_2d_clashes",
+                    Description = "Kiểm tra nhanh Xung đột 2D giữa các thiết bị trần (đèn, sprinkler, miệng gió, đầu báo cháy) bị đè nhau hoặc quá sát (< 300mm).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["min_clearance_mm"] = new JObject { ["type"] = "number", ["description"] = "Khoảng cách tối thiểu (mm), mặc định 300." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "run_fire_safety_audit",
+                    Description = "Kiểm tra Hồ sơ Thẩm duyệt PCCC (QCVN 06 & TCVN 5738/7336): khoảng cách đầu báo cháy, Sprinkler, nút nhấn (≤45m), họng nước (≤60m) + xuất báo cáo Excel.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "detect_wall_sleeves",
+                    Description = "Tự động phát hiện vị trí ống gió, ống PCCC, máng cáp cắt qua tường/dầm kiến trúc → đặt ký hiệu lỗ mở SL-01 và xuất Bảng Lỗ mở Excel.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["default_size"] = new JObject { ["type"] = "string" },
+                            ["default_bop"] = new JObject { ["type"] = "string" }
+                        }
+                    }
                 }
             };
         }
@@ -747,6 +797,40 @@ namespace AutoCADMepAi.Services.Cad
                     case "fix_vietnamese_fonts":
                     {
                         var res = await _dispatcher.RunOnMainThreadAsync(FontConverterService.ConvertDrawingToUnicode);
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "generate_cost_estimate":
+                    {
+                        double vat = args["vat_percent"]?.Value<double>() ?? 10.0;
+                        var res = await _dispatcher.RunOnMainThreadAsync(doc => CostEstimateService.GenerateCostEstimate(doc, vat));
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(res.ExportedExcelPath))
+                            artifactCollector.ExportedExcelPath = res.ExportedExcelPath;
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "check_mep_2d_clashes":
+                    {
+                        double clr = args["min_clearance_mm"]?.Value<double>() ?? 300.0;
+                        var res = await _dispatcher.RunOnMainThreadAsync(doc => MepClashService.DetectAndMarkClashes(doc, clr));
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "run_fire_safety_audit":
+                    {
+                        var res = await _dispatcher.RunOnMainThreadAsync(FireSafetyAuditService.RunAudit);
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(res.ExportedExcelPath))
+                            artifactCollector.ExportedExcelPath = res.ExportedExcelPath;
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "detect_wall_sleeves":
+                    {
+                        string sz = args["default_size"]?.ToString() ?? "400x250";
+                        string bop = args["default_bop"]?.ToString() ?? "+2.6m";
+                        var res = await _dispatcher.RunOnMainThreadAsync(doc => SleeveOpeningService.DetectAndMarkOpenings(doc, sz, bop));
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(res.ExportedExcelPath))
+                            artifactCollector.ExportedExcelPath = res.ExportedExcelPath;
                         return JsonConvert.SerializeObject(res);
                     }
 

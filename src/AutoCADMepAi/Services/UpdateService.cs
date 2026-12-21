@@ -38,7 +38,7 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.6.1";
+        public const string CurrentVersion = "3.7.0";
 
         /// <summary>
         /// Callback do PolaMepLoader đăng ký để nạp nóng PolaMep.Core.dll mới ngay lập tức không cần tắt AutoCAD.
