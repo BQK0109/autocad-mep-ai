@@ -87,7 +87,6 @@ namespace AutoCADMepAi.Services.Cad
             // Lấy tọa độ các thiết bị
             var devicePoints = new List<Point3d>();
             Point3d? sourcePoint = null;
-            string sampleLayer = WiringLayerName;
 
             using (var tr = db.TransactionManager.StartTransaction())
             {

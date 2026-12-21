@@ -79,8 +79,8 @@ namespace AutoCADMepAi.UI
                 glyph: "AI"));
             tab.Panels.Add(new RibbonPanel { Source = aiPanelSource });
 
-            // Panel 2: BOQ & QA/QC
-            var boqPanelSource = new RibbonPanelSource { Title = "BOQ & Kiểm tra lỗi" };
+            // Panel 2: BOQ & Tính toán kỹ thuật
+            var boqPanelSource = new RibbonPanelSource { Title = "BOQ & Tính toán" };
             boqPanelSource.Items.Add(CreateLargeButton(
                 id: "MEPAI_BTN_BOQ",
                 text: "Bóc BOQ\n(.xlsx)",
@@ -98,20 +98,20 @@ namespace AutoCADMepAi.UI
                 glyph: "MAP"));
 
             boqPanelSource.Items.Add(CreateLargeButton(
-                id: "MEPAI_BTN_QAQC",
-                text: "Kiểm tra\nQA/QC",
-                command: "MEPAI_QAQC",
-                tooltip: "Quét lỗi bản vẽ (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác dài 0) và khoanh tròn màu đỏ.",
-                bgColor: Color.FromRgb(220, 38, 38),
-                glyph: "QA"));
+                id: "MEPAI_BTN_LOAD",
+                text: "Phụ tải\nTủ điện",
+                command: "MEPAI_LOAD",
+                tooltip: "Tự lập Bảng phụ tải Tủ điện (Load Schedule - TCVN 9206) ra Excel: công suất, Ks, dòng I_tt, đề xuất CB & tiết diện cáp.",
+                bgColor: Color.FromRgb(234, 88, 12),
+                glyph: "kW"));
 
             boqPanelSource.Items.Add(CreateLargeButton(
-                id: "MEPAI_BTN_CLEARQA",
-                text: "Xóa khoanh\nlỗi QA",
-                command: "MEPAI_CLEARQA",
-                tooltip: "Xóa toàn bộ vòng tròn đánh dấu lỗi trên Layer MEP_AI_QA_ISSUES.",
-                bgColor: Color.FromRgb(100, 116, 139),
-                glyph: "CLR"));
+                id: "MEPAI_BTN_ELVCALC",
+                text: "Cấu hình\nhệ ELV",
+                command: "MEPAI_ELVCALC",
+                tooltip: "Tự tính băng thông Camera, ổ cứng NVR 30 ngày, Switch PoE (+20%), Amply PA và UPS dự phòng ra Excel.",
+                bgColor: Color.FromRgb(2, 132, 199),
+                glyph: "ELV"));
             tab.Panels.Add(new RibbonPanel { Source = boqPanelSource });
 
             // Panel 3: Tự động hóa Bản vẽ
@@ -163,8 +163,50 @@ namespace AutoCADMepAi.UI
                 tooltip: "Vẽ tự động sơ đồ nguyên lý hệ thống ELV/MEP (CCTV, LAN, Báo cháy, PA, Tủ điện).",
                 bgColor: Color.FromRgb(8, 145, 178),
                 glyph: "SĐ"));
-
             tab.Panels.Add(new RibbonPanel { Source = autoPanelSource });
+
+            // Panel 4: Kiểm soát Hồ sơ & Bàn giao
+            var docPanelSource = new RibbonPanelSource { Title = "Kiểm soát Hồ sơ" };
+            docPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_QAQC",
+                text: "Kiểm tra\nQA/QC",
+                command: "MEPAI_QAQC",
+                tooltip: "Quét lỗi bản vẽ (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét rác dài 0) và khoanh tròn màu đỏ.",
+                bgColor: Color.FromRgb(220, 38, 38),
+                glyph: "QA"));
+
+            docPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_DIFF",
+                text: "So sánh\nRev1/Rev2",
+                command: "MEPAI_DIFF",
+                tooltip: "So sánh bản vẽ hiện tại với file .dwg cũ (Rev 1): tô Xanh (thêm), Đỏ (xóa), Vàng (dịch vị trí) + xuất Excel chênh lệch.",
+                bgColor: Color.FromRgb(147, 51, 234),
+                glyph: "DIF"));
+
+            docPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_CLEAN",
+                text: "Dọn &\nChuẩn Layer",
+                command: "MEPAI_CLEAN",
+                tooltip: "1-click đưa Block sai Layer 0/Defpoints về đúng Layer hệ thống theo Mapping + xóa nét vẽ đè trùng (Overkill).",
+                bgColor: Color.FromRgb(5, 150, 105),
+                glyph: "CLN"));
+
+            docPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_BATCHPDF",
+                text: "In PDF\nhàng loạt",
+                command: "MEPAI_BATCHPDF",
+                tooltip: "Quét tất cả khung tên trong ModelSpace và tự động xuất hàng loạt file PDF đặt theo tên bản vẽ.",
+                bgColor: Color.FromRgb(190, 18, 60),
+                glyph: "PDF"));
+
+            docPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_CLEARQA",
+                text: "Xóa khoanh\nlỗi QA",
+                command: "MEPAI_CLEARQA",
+                tooltip: "Xóa toàn bộ vòng tròn đánh dấu lỗi trên Layer MEP_AI_QA_ISSUES.",
+                bgColor: Color.FromRgb(100, 116, 139),
+                glyph: "CLR"));
+            tab.Panels.Add(new RibbonPanel { Source = docPanelSource });
 
             ribbon.Tabs.Add(tab);
             _initialized = true;

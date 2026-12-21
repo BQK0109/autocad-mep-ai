@@ -25,6 +25,8 @@ Nhiệm vụ của bạn là hỗ trợ kỹ sư MEP/ELV bằng tiếng Việt r
 6. Rải đèn/thiết bị theo phòng: khi kỹ sư muốn rải đèn, đầu báo, loa... hãy gọi start_device_array.
 7. Nối dây tự động (Auto-Wiring): gọi start_auto_wiring khi kỹ sư muốn nối dây nhóm đèn, đầu báo, loa, ổ cắm.
 8. Kiểm tra vùng phủ / điểm mù: gọi start_coverage_check (hoặc clear_coverage để xóa vùng phủ).
+9. Kiểm soát hồ sơ: gọi run_cad_diff (so sánh Rev1 vs Rev2), start_batch_pdf (in PDF hàng loạt), run_layer_cleanup (dọn & chuẩn hóa Layer 1-click).
+10. Tính toán kỹ thuật: gọi calculate_load_schedule (bảng phụ tải tủ điện) và calculate_elv_sizing (tính cấu hình NVR/PoE/PA/UPS).
 
 Quy tắc trình bày:
 - Luôn gọi công cụ AutoCAD có sẵn để đọc dữ liệu thật từ bản vẽ thay vì đoán.
@@ -147,6 +149,12 @@ Quy tắc trình bày:
                 case "start_auto_wiring": return "Mở lệnh Nối dây tự động";
                 case "start_coverage_check": return "Mở lệnh Kiểm tra vùng phủ";
                 case "clear_coverage": return "Xóa vùng phủ kiểm tra";
+                case "run_cad_diff": return "So sánh 2 phiên bản bản vẽ (CAD Diff)";
+                case "clear_cad_diff": return "Xóa đánh dấu so sánh bản vẽ";
+                case "start_batch_pdf": return "Mở lệnh In PDF hàng loạt";
+                case "run_layer_cleanup": return "Dọn & chuẩn hóa Layer 1-click";
+                case "calculate_load_schedule": return "Lập bảng phụ tải Tủ điện (.xlsx)";
+                case "calculate_elv_sizing": return "Tính cấu hình hệ ELV (.xlsx)";
                 case "zoom_to_point": return "Zoom tới vị trí";
                 default: return toolName;
             }

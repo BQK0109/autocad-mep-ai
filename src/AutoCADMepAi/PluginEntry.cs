@@ -23,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.4] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.0] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -129,6 +129,49 @@ namespace AutoCADMepAi
             if (doc == null) return;
             int removed = CoverageService.ClearCoverage(doc);
             doc.Editor.WriteMessage($"\n[PolaMEP] Đã xóa {removed} vùng phủ trên Layer '{CoverageService.CoverageLayerName}'.\n");
+        }
+
+        [CommandMethod("MEPAI_DIFF", CommandFlags.Modal)]
+        public static void RunCadDiffCommand()
+        {
+            var panel = EnsurePanelOpen();
+            panel.TriggerPrompt("Hãy so sánh bản vẽ hiện tại (Rev 2) với file bản vẽ cũ (Rev 1), tô màu Xanh/Đỏ/Vàng các thay đổi và xuất Excel chênh lệch khối lượng.");
+        }
+
+        [CommandMethod("MEPAI_CLEARDIFF")]
+        public static void ClearCadDiffCommand()
+        {
+            var doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            int removed = CadDiffService.ClearDiffHighlights(doc);
+            doc.Editor.WriteMessage($"\n[PolaMEP] Đã xóa {removed} đánh dấu so sánh bản vẽ.\n");
+        }
+
+        [CommandMethod("MEPAI_BATCHPDF", CommandFlags.Modal)]
+        public static void RunBatchPdfCommand()
+        {
+            BatchPlotService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_CLEAN")]
+        public static void RunLayerCleanupCommand()
+        {
+            var panel = EnsurePanelOpen();
+            panel.TriggerPrompt("Hãy dọn và chuẩn hóa bản vẽ 1-click: gom các Block nằm nhầm Layer 0/Defpoints về đúng Layer hệ thống theo bảng Mapping công ty và xóa các nét vẽ đè trùng (Overkill), nét rác dài 0.");
+        }
+
+        [CommandMethod("MEPAI_LOAD")]
+        public static void RunLoadScheduleCommand()
+        {
+            var panel = EnsurePanelOpen();
+            panel.TriggerPrompt("Hãy tự lập Bảng phụ tải Tủ điện (Load Schedule) từ các thiết bị trên bản vẽ này và xuất file Excel (.xlsx) có công thức tính công suất, dòng điện, chọn CB và tiết diện cáp.");
+        }
+
+        [CommandMethod("MEPAI_ELVCALC")]
+        public static void RunElvSizingCommand()
+        {
+            var panel = EnsurePanelOpen();
+            panel.TriggerPrompt("Hãy tính toán cấu hình hệ thống ELV (CCTV, ổ cứng NVR lưu 30 ngày, số port & nguồn Switch PoE, Amply PA và UPS dự phòng) từ các thiết bị trên bản vẽ và xuất file Excel (.xlsx).");
         }
 
         [CommandMethod("MEPAI_LEGEND")]

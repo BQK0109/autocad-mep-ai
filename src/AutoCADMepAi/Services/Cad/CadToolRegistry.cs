@@ -243,6 +243,64 @@ namespace AutoCADMepAi.Services.Cad
                 },
                 new ToolDefinition
                 {
+                    Name = "run_cad_diff",
+                    Description = "So sánh bản vẽ hiện tại (Rev 2) với file bản vẽ cũ (Rev 1): mở hộp thoại chọn file .dwg cũ, tô màu Xanh (thêm mới), Đỏ (bị xóa), Vàng (dịch vị trí) và xuất file Excel (.xlsx) chênh lệch khối lượng phát sinh.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["rev1_file_path"] = new JObject { ["type"] = "string", ["description"] = "Đường dẫn file .dwg cũ (để trống để tự mở hộp thoại chọn file)." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "clear_cad_diff",
+                    Description = "Xóa toàn bộ vòng tròn và nhãn đánh dấu so sánh bản vẽ (MEP_AI_DIFF_*).",
+                    ParametersSchema = new JObject { ["type"] = "object", ["properties"] = new JObject() }
+                },
+                new ToolDefinition
+                {
+                    Name = "start_batch_pdf",
+                    Description = "Khởi chạy lệnh In PDF hàng loạt tự động (MEPAI_BATCHPDF) quét tất cả khung tên trong ModelSpace và xuất PDF.",
+                    ParametersSchema = new JObject { ["type"] = "object", ["properties"] = new JObject() }
+                },
+                new ToolDefinition
+                {
+                    Name = "run_layer_cleanup",
+                    Description = "Dọn & Chuẩn hóa Layer 1-click: gom các Block đang nằm nhầm Layer 0/Defpoints về đúng Layer hệ thống theo bảng Mapping công ty, xóa nét vẽ đè trùng (Overkill) và nét rác dài 0.",
+                    ParametersSchema = new JObject { ["type"] = "object", ["properties"] = new JObject() }
+                },
+                new ToolDefinition
+                {
+                    Name = "calculate_load_schedule",
+                    Description = "Tự lập Bảng phụ tải Tủ điện (Load Schedule - TCVN 9206) từ thiết bị trên bản vẽ hiện tại và xuất file Excel (.xlsx) có công thức công suất, Ks, dòng điện I_tt, đề xuất CB và tiết diện cáp.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["scope"] = new JObject { ["type"] = "string", ["enum"] = new JArray("all", "selection") }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "calculate_elv_sizing",
+                    Description = "Tự tính cấu hình hệ thống ELV (CCTV băng thông & ổ cứng NVR lưu 30 ngày, số port & công suất Switch PoE +20%, Amply PA và UPS dự phòng) từ thiết bị trên mặt bằng và xuất Excel (.xlsx).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["storage_days"] = new JObject { ["type"] = "integer", ["description"] = "Số ngày lưu trữ NVR (mặc định 30)." },
+                            ["bitrate_mbps"] = new JObject { ["type"] = "number", ["description"] = "Bitrate mỗi Camera (Mbps, mặc định 4.0)." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
                     Name = "draw_mep_schematic",
                     Description = "Vẽ sơ đồ nguyên lý hệ thống MEP/ELV (CCTV, LAN, Báo cháy, Âm thanh PA, Tủ điện...) trực tiếp lên bản vẽ AutoCAD và tự động Zoom vào sơ đồ.",
                     ParametersSchema = new JObject
@@ -521,6 +579,71 @@ namespace AutoCADMepAi.Services.Cad
                             removedEntities = removed,
                             message = $"Đã xóa {removed} vùng phủ trên Layer {CoverageService.CoverageLayerName}."
                         });
+                    }
+
+                    case "run_cad_diff":
+                    {
+                        var rev1Path = args["rev1_file_path"]?.ToString() ?? "";
+                        var diff = await _dispatcher.RunOnMainThreadAsync(doc => CadDiffService.RunInteractiveDiff(doc, rev1Path));
+                        if (diff == null)
+                        {
+                            return JsonConvert.SerializeObject(new { cancelled = true, message = "Người dùng đã hủy chọn file Rev 1." });
+                        }
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(diff.ExportedExcelPath))
+                        {
+                            artifactCollector.ExportedExcelPath = diff.ExportedExcelPath;
+                        }
+                        return JsonConvert.SerializeObject(diff);
+                    }
+
+                    case "clear_cad_diff":
+                    {
+                        var removed = await _dispatcher.RunOnMainThreadAsync(CadDiffService.ClearDiffHighlights);
+                        return JsonConvert.SerializeObject(new { success = true, removedEntities = removed });
+                    }
+
+                    case "start_batch_pdf":
+                    {
+                        await _dispatcher.RunOnMainThreadAsync(doc =>
+                        {
+                            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+                            doc.SendStringToExecute("MEPAI_BATCHPDF ", true, false, false);
+                            return true;
+                        });
+                        return JsonConvert.SerializeObject(new
+                        {
+                            success = true,
+                            message = "Đã mở lệnh In PDF hàng loạt (MEPAI_BATCHPDF). Hãy chọn 1 khung tên mẫu và chọn khổ giấy (A3/A4/A1) ở dòng lệnh AutoCAD."
+                        });
+                    }
+
+                    case "run_layer_cleanup":
+                    {
+                        var res = await _dispatcher.RunOnMainThreadAsync(doc => LayerCleanupService.RunCleanup(doc, 1.0));
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "calculate_load_schedule":
+                    {
+                        var scope = args["scope"]?.ToString() ?? "all";
+                        var loadRep = await _dispatcher.RunOnMainThreadAsync(doc => EngineeringCalcService.CalculateLoadSchedule(doc, scope));
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(loadRep.ExportedExcelPath))
+                        {
+                            artifactCollector.ExportedExcelPath = loadRep.ExportedExcelPath;
+                        }
+                        return JsonConvert.SerializeObject(loadRep);
+                    }
+
+                    case "calculate_elv_sizing":
+                    {
+                        var days = args["storage_days"]?.Value<int>() ?? 30;
+                        var br = args["bitrate_mbps"]?.Value<double>() ?? 4.0;
+                        var elvRep = await _dispatcher.RunOnMainThreadAsync(doc => EngineeringCalcService.CalculateElvSizing(doc, days, br));
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(elvRep.ExportedExcelPath))
+                        {
+                            artifactCollector.ExportedExcelPath = elvRep.ExportedExcelPath;
+                        }
+                        return JsonConvert.SerializeObject(elvRep);
                     }
 
                     case "draw_mep_schematic":

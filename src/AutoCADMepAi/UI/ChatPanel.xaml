@@ -79,7 +79,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Vertical" Margin="0,0,8,0">
-                <TextBlock Text="PolaMEP AI Assistant v2.4" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="PolaMEP AI Assistant v3.0" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -156,6 +156,18 @@
             <Button Content="Rải đèn theo phòng" Style="{StaticResource QuickChip}" Click="ArrayDevices_Click"/>
             <Button Content="Nối dây tự động" Style="{StaticResource QuickChip}" Click="AutoWiring_Click"/>
             <Button Content="Vùng phủ / Điểm mù" Style="{StaticResource QuickChip}" Click="CoverageCheck_Click"/>
+            <Button Content="Phụ tải Tủ điện" Style="{StaticResource QuickChip}"
+                    Tag="Hãy tự lập Bảng phụ tải Tủ điện (Load Schedule) từ các thiết bị trên bản vẽ này và xuất file Excel (.xlsx)."
+                    Click="QuickAction_Click"/>
+            <Button Content="Cấu hình ELV" Style="{StaticResource QuickChip}"
+                    Tag="Hãy tính cấu hình hệ ELV (CCTV, NVR 30 ngày, Switch PoE, Amply PA, UPS) từ bản vẽ và xuất Excel (.xlsx)."
+                    Click="QuickAction_Click"/>
+            <Button Content="So sánh Rev1/2" Style="{StaticResource QuickChip}"
+                    Tag="Hãy so sánh bản vẽ hiện tại (Rev 2) với file bản vẽ cũ (Rev 1), tô màu Xanh/Đỏ/Vàng và xuất Excel chênh lệch."
+                    Click="QuickAction_Click"/>
+            <Button Content="Dọn Layer" Style="{StaticResource QuickChip}"
+                    Tag="Hãy dọn và chuẩn hóa Layer 1-click: gom các Block sai Layer 0/Defpoints về đúng Layer hệ thống và xóa nét vẽ đè trùng."
+                    Click="QuickAction_Click"/>
             <Button Content="Vẽ bảng Legend" Style="{StaticResource QuickChip}"
                     Tag="Hãy tự động vẽ Bảng chú giải ký hiệu thiết bị MEP/ELV (Auto-Legend) từ bản vẽ hiện tại, có chèn Block ký hiệu thật và tên thiết bị chuẩn công ty."
                     Click="QuickAction_Click"/>

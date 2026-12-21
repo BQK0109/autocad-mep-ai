@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security;
 using System.Text;
 using AutoCADMepAi.Models;
+using AutoCADMepAi.Services.Cad;
 
 namespace AutoCADMepAi.Services
 {
@@ -52,6 +53,219 @@ namespace AutoCADMepAi.Services
             }
 
             return filePath;
+        }
+
+        public static string ExportDiffWorkbook(CadDiffReport diff, CompanyBoqConfig config, string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName)
+                ? "CÔNG TY TƯ VẤN THIẾT KẾ MEP/ELV"
+                : config.CompanyName;
+
+            var sheets = new List<(string Name, string Xml)>
+            {
+                ("1. CHENH LECH BOQ", BuildDiffSummarySheet(diff, companyName)),
+                ("2. CHI TIET VI TRI", BuildDiffDetailSheet(diff, companyName))
+            };
+
+            WriteWorkbookZip(filePath, sheets);
+            return filePath;
+        }
+
+        public static string ExportLoadScheduleWorkbook(LoadScheduleReport report, CompanyBoqConfig config, string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName)
+                ? "CÔNG TY TƯ VẤN THIẾT KẾ MEP/ELV"
+                : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 16.0, 28.0, 8.0, 12.0, 12.0, 10.0, 12.0, 9.0, 12.0, 20.0, 24.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BẢNG TÍNH PHỤ TẢI TỦ ĐIỆN (LOAD SCHEDULE)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Bản vẽ: {report.DrawingName} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm} | Tiêu chuẩn tham khảo: TCVN 9206", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Nhóm tải", 2), CellStr("Tên thiết bị", 2),
+                CellStr("SL", 2), CellStr("P đ/v (W)", 2), CellStr("P đặt (kW)", 2),
+                CellStr("Ks", 2), CellStr("P tt (kW)", 2), CellStr("Cos φ", 2),
+                CellStr("I tt 1P (A)", 2), CellStr("Đề xuất CB", 2), CellStr("Đề xuất Cáp", 2)
+            });
+
+            int startRow = row;
+            int idx = 1;
+            foreach (var r in report.Rows)
+            {
+                int ri = row++;
+                AppendRow(sb, ri, new[]
+                {
+                    CellNum(idx++, 3), CellStr(r.Group, 3), CellStr(r.DeviceName, 3),
+                    CellNum(r.Quantity, 3), CellNum(r.UnitPowerW, 3),
+                    CellFormula($"ROUND(D{ri}*E{ri}/1000,3)", 3),
+                    CellNum(r.DemandFactorKs, 3),
+                    CellFormula($"ROUND(F{ri}*G{ri},3)", 3),
+                    CellNum(r.PowerFactorCosPhi, 3),
+                    CellFormula($"ROUND(H{ri}*1000/(220*I{ri}),2)", 3),
+                    CellStr(r.RecommendedBreaker, 3), CellStr(r.RecommendedCable, 3)
+                });
+            }
+
+            if (report.Rows.Count > 0)
+            {
+                int endRow = row - 1;
+                int totRow = row++;
+                AppendRow(sb, totRow, new[]
+                {
+                    CellStr("", 4), CellStr("TỔNG CỘNG (3P-380V)", 4), CellStr("", 4),
+                    CellFormula($"SUM(D{startRow}:D{endRow})", 4), CellStr("", 4),
+                    CellFormula($"ROUND(SUM(F{startRow}:F{endRow}),2)", 4), CellStr("", 4),
+                    CellFormula($"ROUND(SUM(H{startRow}:H{endRow}),2)", 4), CellNum(0.85, 4),
+                    CellFormula($"ROUND(H{totRow}*1000/(1.732*380*I{totRow}),2)", 4),
+                    CellStr(report.MainBreaker, 4), CellStr(report.MainCable, 4)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("BANG PHU TAI TU DIEN", sb.ToString()) });
+            return filePath;
+        }
+
+        public static string ExportElvSizingWorkbook(ElvSizingReport r, CompanyBoqConfig config, string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName)
+                ? "CÔNG TY TƯ VẤN THIẾT KẾ MEP/ELV"
+                : config.CompanyName;
+
+            var sb1 = new StringBuilder();
+            AppendSheetStart(sb1, new[] { 38.0, 22.0, 34.0 });
+            int row = 1;
+            AppendRow(sb1, row++, new[] { CellStr($"{companyName} — TÍNH TOÁN CẤU HÌNH HỆ THỐNG ELV", 1) });
+            AppendRow(sb1, row++, new[] { CellStr($"Bản vẽ: {r.DrawingName} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm}", 0) });
+            row++;
+
+            AppendRow(sb1, row++, new[] { CellStr("HẠNG MỤC TÍNH TOÁN", 2), CellStr("GIÁ TRỊ / KẾT QUẢ", 2), CellStr("GHI CHÚ / ĐỀ XUẤT CẤU HÌNH", 2) });
+
+            // CCTV
+            AppendRow(sb1, row++, new[] { CellStr("1. HỆ THỐNG CCTV & LƯU TRỮ NVR", 4), CellStr("", 4), CellStr("", 4) });
+            int rCam = row++; AppendRow(sb1, rCam, new[] { CellStr("Số lượng Camera IP", 3), CellNum(r.CameraCount, 3), CellStr("Đếm tự động từ mặt bằng", 3) });
+            int rBr = row++; AppendRow(sb1, rBr, new[] { CellStr("Bitrate trung bình mỗi Camera (Mbps)", 3), CellNum(r.BitratePerCamMbps, 3), CellStr("Chuẩn 4MP H.265 (có thể sửa trực tiếp)", 3) });
+            int rDays = row++; AppendRow(sb1, rDays, new[] { CellStr("Số ngày lưu trữ yêu cầu (ngày)", 3), CellNum(r.StorageDays, 3), CellStr("Mặc định 30 ngày", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Tổng băng thông Camera (Mbps)", 3), CellFormula($"ROUND(B{rCam}*B{rBr},1)", 3), CellStr("Dùng chọn băng thông đầu ghi NVR", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Tổng dung lượng ổ cứng cần thiết (TB)", 3), CellFormula($"ROUND(B{rCam}*B{rBr}*3600*24*B{rDays}/(8*1024*1024)*1.15,2)", 3), CellStr($"Đề xuất: {r.RecommendedNvr} + {r.RecommendedHdd8TbCount} ổ HDD 8TB", 3) });
+
+            // Switch PoE
+            row++;
+            AppendRow(sb1, row++, new[] { CellStr("2. HỆ THỐNG MẠNG LAN & SWITCH PoE", 4), CellStr("", 4), CellStr("", 4) });
+            int rWifi = row++; AppendRow(sb1, rWifi, new[] { CellStr("Số lượng Wi-Fi Access Point", 3), CellNum(r.WifiApCount, 3), CellStr("18W PoE / AP", 3) });
+            int rLan = row++; AppendRow(sb1, rLan, new[] { CellStr("Số lượng ổ cắm mạng LAN RJ45", 3), CellNum(r.LanPortCount, 3), CellStr("Không dùng nguồn PoE", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Tổng số Port cần (+20% dự phòng)", 3), CellFormula($"CEILING((B{rCam}+B{rWifi}+B{rLan})*1.2,1)", 3), CellStr($"Đề xuất: {r.RecommendedSwitch}", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Tổng công suất nguồn PoE (+25% dự phòng) (W)", 3), CellFormula($"ROUND((B{rCam}*12+B{rWifi}*18)*1.25,0)", 3), CellStr("12W/Camera + 18W/Wi-Fi AP", 3) });
+
+            // PA & UPS
+            row++;
+            AppendRow(sb1, row++, new[] { CellStr("3. HỆ THỐNG ÂM THANH PA & UPS DỰ PHÒNG", 4), CellStr("", 4), CellStr("", 4) });
+            int rPa = row++; AppendRow(sb1, rPa, new[] { CellStr("Số lượng Loa thông báo PA (6W/loa)", 3), CellNum(r.PaSpeakerCount, 3), CellStr("Đếm tự động từ mặt bằng", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Công suất Amply PA yêu cầu (+25%) (W)", 3), CellFormula($"ROUND(B{rPa}*6*1.25,0)", 3), CellStr($"Đề xuất: {r.RecommendedPaAmp}", 3) });
+            AppendRow(sb1, row++, new[] { CellStr("Tổng công suất tủ Rack ELV ước tính (W)", 3), CellNum(r.TotalElvRackWatts, 3), CellStr($"Đề xuất UPS dự phòng 30-60p: {r.RecommendedUps}", 3) });
+
+            AppendSheetEnd(sb1);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("CAU HINH HE ELV", sb1.ToString()) });
+            return filePath;
+        }
+
+        private static string BuildDiffSummarySheet(CadDiffReport diff, string companyName)
+        {
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 16.0, 32.0, 20.0, 10.0, 12.0, 12.0, 14.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BẢNG SO SÁNH CHÊNH LỆCH KHỐI LƯỢNG (CAD DIFF)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Rev 1 (Cũ): {diff.Rev1Drawing}  |  Rev 2 (Mới): {diff.Rev2Drawing}  |  Thêm: +{diff.AddedCount} | Xóa: -{diff.RemovedCount} | Dịch vị trí: {diff.MovedCount}", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Hệ thống", 2), CellStr("Tên thiết bị", 2),
+                CellStr("Block CAD", 2), CellStr("ĐVT", 2), CellStr("SL Rev 1", 2),
+                CellStr("SL Rev 2", 2), CellStr("Chênh lệch (+/-)", 2)
+            });
+
+            int startRow = row;
+            int idx = 1;
+            foreach (var r in diff.SummaryRows)
+            {
+                int ri = row++;
+                AppendRow(sb, ri, new[]
+                {
+                    CellNum(idx++, 3), CellStr(r.SystemGroup, 3), CellStr(r.DisplayName, 3),
+                    CellStr(r.BlockName, 3), CellStr(r.Unit, 3), CellNum(r.Rev1Count, 3),
+                    CellNum(r.Rev2Count, 3), CellFormula($"G{ri}-F{ri}", 3)
+                });
+            }
+
+            if (diff.SummaryRows.Count > 0)
+            {
+                int endRow = row - 1;
+                AppendRow(sb, row++, new[]
+                {
+                    CellStr("", 4), CellStr("", 4), CellStr("TỔNG CỘNG", 4),
+                    CellStr("", 4), CellStr("", 4),
+                    CellFormula($"SUM(F{startRow}:F{endRow})", 4),
+                    CellFormula($"SUM(G{startRow}:G{endRow})", 4),
+                    CellFormula($"SUM(H{startRow}:H{endRow})", 4)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            return sb.ToString();
+        }
+
+        private static string BuildDiffDetailSheet(CadDiffReport diff, string companyName)
+        {
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 16.0, 16.0, 30.0, 12.0, 12.0, 36.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — CHI TIẾT VỊ TRÍ THAY ĐỔI TRÊN BẢN VẼ", 1) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Loại thay đổi", 2), CellStr("Hệ thống", 2),
+                CellStr("Tên thiết bị", 2), CellStr("Tọa độ X", 2), CellStr("Tọa độ Y", 2), CellStr("Ghi chú", 2)
+            });
+
+            int idx = 1;
+            foreach (var d in diff.Details)
+            {
+                AppendRow(sb, row++, new[]
+                {
+                    CellNum(idx++, 3), CellStr(d.ChangeType, 3), CellStr(d.SystemGroup, 3),
+                    CellStr(d.DisplayName, 3), CellNum(d.X, 3), CellNum(d.Y, 3), CellStr(d.Note, 3)
+                });
+            }
+
+            AppendSheetEnd(sb);
+            return sb.ToString();
+        }
+
+        private static void WriteWorkbookZip(string filePath, List<(string Name, string Xml)> sheets)
+        {
+            using (var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
+            using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+            {
+                WriteEntry(zip, "[Content_Types].xml", BuildContentTypes(sheets.Count));
+                WriteEntry(zip, "_rels/.rels", BuildRootRels());
+                WriteEntry(zip, "xl/workbook.xml", BuildWorkbookXml(sheets.Select(s => s.Name).ToList()));
+                WriteEntry(zip, "xl/_rels/workbook.xml.rels", BuildWorkbookRels(sheets.Count));
+                WriteEntry(zip, "xl/styles.xml", BuildStylesXml());
+
+                for (int i = 0; i < sheets.Count; i++)
+                {
+                    WriteEntry(zip, $"xl/worksheets/sheet{i + 1}.xml", sheets[i].Xml);
+                }
+            }
         }
 
         private static string BuildSummarySheet(BoqSummaryResult boq, string companyName, double deviceReserve, double cableReserve)
