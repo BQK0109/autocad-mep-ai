@@ -23,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.3] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v2.4] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -108,6 +108,27 @@ namespace AutoCADMepAi
         public static void RunDeviceArray()
         {
             DeviceArrayService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_WIRE", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunAutoWiring()
+        {
+            AutoWiringService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_COVERAGE", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunCoverageCheck()
+        {
+            CoverageService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_CLEARCOV")]
+        public static void ClearCoverageCommand()
+        {
+            var doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            int removed = CoverageService.ClearCoverage(doc);
+            doc.Editor.WriteMessage($"\n[PolaMEP] Đã xóa {removed} vùng phủ trên Layer '{CoverageService.CoverageLayerName}'.\n");
         }
 
         [CommandMethod("MEPAI_LEGEND")]

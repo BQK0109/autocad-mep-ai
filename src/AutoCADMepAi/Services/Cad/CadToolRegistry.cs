@@ -213,6 +213,36 @@ namespace AutoCADMepAi.Services.Cad
                 },
                 new ToolDefinition
                 {
+                    Name = "start_auto_wiring",
+                    Description = "Khởi chạy lệnh tương tác Tự động nối dây thiết bị (MEPAI_WIRE) cho nhóm đèn, đầu báo cháy, loa PA, ổ cắm theo đường đi ngắn nhất (kiểu Cong, Vuông góc 90°, hoặc Thẳng).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "start_coverage_check",
+                    Description = "Khởi chạy lệnh tương tác Kiểm tra vùng phủ / điểm mù (MEPAI_COVERAGE) cho Đầu báo cháy (5.5m), Wi-Fi AP (12m) hoặc hình quạt góc nhìn Camera (90°/15m).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "clear_coverage",
+                    Description = "Xóa toàn bộ vùng phủ kiểm tra điểm mù trên Layer MEP_AI_COVERAGE.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
+                },
+                new ToolDefinition
+                {
                     Name = "draw_mep_schematic",
                     Description = "Vẽ sơ đồ nguyên lý hệ thống MEP/ELV (CCTV, LAN, Báo cháy, Âm thanh PA, Tủ điện...) trực tiếp lên bản vẽ AutoCAD và tự động Zoom vào sơ đồ.",
                     ParametersSchema = new JObject
@@ -449,6 +479,47 @@ namespace AutoCADMepAi.Services.Cad
                         {
                             success = true,
                             message = "Đã khởi chạy lệnh Rải đèn. Hướng dẫn người dùng làm theo 5 bước ở dòng lệnh: chọn Block mẫu -> khu vực (ChuNhat/Polyline) -> số cột, số hàng -> khoảng cách tâm đèn đến tường (Enter bỏ qua) -> khoảng cách giữa 2 đèn (Enter bỏ qua) -> xem trước và xác nhận."
+                        });
+                    }
+
+                    case "start_auto_wiring":
+                    {
+                        await _dispatcher.RunOnMainThreadAsync(doc =>
+                        {
+                            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+                            doc.SendStringToExecute("MEPAI_WIRE ", true, false, false);
+                            return true;
+                        });
+                        return JsonConvert.SerializeObject(new
+                        {
+                            success = true,
+                            message = "Đã khởi chạy lệnh Nối dây tự động (MEPAI_WIRE). Làm theo 3 bước ở dòng lệnh AutoCAD: chọn nhóm thiết bị -> chọn công tắc/tủ nguồn (Enter bỏ qua) -> chọn kiểu dây (Cong/VuongGoc/Thang) -> xem trước và xác nhận."
+                        });
+                    }
+
+                    case "start_coverage_check":
+                    {
+                        await _dispatcher.RunOnMainThreadAsync(doc =>
+                        {
+                            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+                            doc.SendStringToExecute("MEPAI_COVERAGE ", true, false, false);
+                            return true;
+                        });
+                        return JsonConvert.SerializeObject(new
+                        {
+                            success = true,
+                            message = "Đã khởi chạy lệnh Kiểm tra vùng phủ (MEPAI_COVERAGE). Chọn thiết bị -> chọn loại (BaoChay/WiFi/Camera/TuyChinh) -> nhập bán kính (và góc mở với Camera)."
+                        });
+                    }
+
+                    case "clear_coverage":
+                    {
+                        var removed = await _dispatcher.RunOnMainThreadAsync(CoverageService.ClearCoverage);
+                        return JsonConvert.SerializeObject(new
+                        {
+                            success = true,
+                            removedEntities = removed,
+                            message = $"Đã xóa {removed} vùng phủ trên Layer {CoverageService.CoverageLayerName}."
                         });
                     }
 

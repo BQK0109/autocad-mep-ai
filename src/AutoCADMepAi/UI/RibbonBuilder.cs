@@ -133,6 +133,22 @@ namespace AutoCADMepAi.UI
                 glyph: "ĐÈN"));
 
             autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_WIRE",
+                text: "Nối dây\ntự động",
+                command: "MEPAI_WIRE",
+                tooltip: "Tự động nối dây cho nhóm đèn, đầu báo cháy, loa PA, ổ cắm theo đường ngắn nhất (kiểu Cong, Vuông góc 90°, hoặc Thẳng).",
+                bgColor: Color.FromRgb(16, 185, 129),
+                glyph: "DÂY"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_COVERAGE",
+                text: "Vùng phủ\nĐiểm mù",
+                command: "MEPAI_COVERAGE",
+                tooltip: "Vẽ vùng phủ cho Đầu báo cháy (5.5m), Wi-Fi (12m) hoặc hình quạt góc nhìn Camera (90°/15m) để kiểm tra điểm mù.",
+                bgColor: Color.FromRgb(249, 115, 22),
+                glyph: "PHỦ"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
                 id: "MEPAI_BTN_LEGEND",
                 text: "Vẽ bảng\nLegend",
                 command: "MEPAI_LEGEND",

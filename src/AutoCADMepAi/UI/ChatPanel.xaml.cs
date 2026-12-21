@@ -151,6 +151,24 @@ namespace AutoCADMepAi.UI
             StatusText.Text = "Đang chạy lệnh Rải đèn - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
         }
 
+        private void AutoWiring_Click(object sender, RoutedEventArgs e)
+        {
+            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+            doc.SendStringToExecute("MEPAI_WIRE ", true, false, false);
+            StatusText.Text = "Đang chạy lệnh Nối dây tự động - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
+        }
+
+        private void CoverageCheck_Click(object sender, RoutedEventArgs e)
+        {
+            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
+            doc.SendStringToExecute("MEPAI_COVERAGE ", true, false, false);
+            StatusText.Text = "Đang chạy lệnh Kiểm tra vùng phủ - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
+        }
+
         private void OpenMappingButton_Click(object sender, RoutedEventArgs e)
         {
             BlockMappingService.Load();
