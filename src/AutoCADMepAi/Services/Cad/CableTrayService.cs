@@ -147,14 +147,15 @@ namespace AutoCADMepAi.Services.Cad
                     var txt = new DBText
                     {
                         Position = textPos,
-                        AlignmentPoint = textPos,
                         HorizontalMode = TextHorizontalMode.TextCenter,
                         VerticalMode = TextVerticalMode.TextVerticalMid,
+                        AlignmentPoint = textPos,
                         Height = textH,
                         Rotation = angle,
                         TextString = label,
                         Layer = TrayTextLayer
                     };
+                    txt.AdjustAlignment(db);
                     ms.AppendEntity(txt);
                     tr.AddNewlyCreatedDBObject(txt, true);
                 }

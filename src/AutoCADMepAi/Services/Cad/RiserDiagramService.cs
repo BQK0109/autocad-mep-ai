@@ -165,13 +165,14 @@ namespace AutoCADMepAi.Services.Cad
                     var boxTxt = new DBText
                     {
                         Position = new Point3d(boxX + boxW / 2, midY, 0),
-                        AlignmentPoint = new Point3d(boxX + boxW / 2, midY, 0),
                         HorizontalMode = TextHorizontalMode.TextCenter,
                         VerticalMode = TextVerticalMode.TextVerticalMid,
+                        AlignmentPoint = new Point3d(boxX + boxW / 2, midY, 0),
                         Height = 210,
                         TextString = $"{boxPrefix}{shortCode}",
                         Layer = RiserLayer
                     };
+                    boxTxt.AdjustAlignment(db);
                     ms.AppendEntity(boxTxt);
                     tr.AddNewlyCreatedDBObject(boxTxt, true);
 
