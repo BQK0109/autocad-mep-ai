@@ -18,14 +18,18 @@ namespace AutoCADMepAi
         private static ChatPanel _chatControl;
         private static readonly Guid PaletteGuid = new Guid("7E4A6D21-9A2B-4E11-8B84-9E5C1D2A2023");
 
-        public static void InitializeHost(Action<string> hotReloadCallback, bool reopenChat)
+        public static void InitializeHost(Action<string> hotReloadCallback, bool reopenChat, string coreDllPath = null)
         {
             UpdateService.OnHotReloadRequested = hotReloadCallback;
+            if (!string.IsNullOrWhiteSpace(coreDllPath))
+            {
+                UpdateService.ActiveCoreDllPath = coreDllPath;
+            }
             UpdateService.CleanupOldVersionFolders();
             RibbonBuilder.Register();
 
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.7.0] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.7.1] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants — Hot-Reload Ready)! Hỗ trợ AutoCAD 2020-2026.\n");
 
             if (reopenChat)
             {

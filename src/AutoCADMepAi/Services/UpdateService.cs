@@ -38,7 +38,12 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.7.0";
+        public const string CurrentVersion = "3.7.1";
+
+        /// <summary>
+        /// Đường dẫn file PolaMep.Core.dll đang chạy (do Loader truyền vào khi nạp từ RAM byte[]).
+        /// </summary>
+        public static string ActiveCoreDllPath { get; set; }
 
         /// <summary>
         /// Callback do PolaMepLoader đăng ký để nạp nóng PolaMep.Core.dll mới ngay lập tức không cần tắt AutoCAD.
@@ -75,7 +80,11 @@ namespace AutoCADMepAi.Services
                 var bundleRoot = GetBundleRootDir();
                 if (!Directory.Exists(bundleRoot)) return;
 
-                var currentAsmPath = Path.GetFullPath(Assembly.GetExecutingAssembly().Location);
+                var asmLoc = !string.IsNullOrWhiteSpace(ActiveCoreDllPath)
+                    ? ActiveCoreDllPath
+                    : Assembly.GetExecutingAssembly().Location;
+                if (string.IsNullOrWhiteSpace(asmLoc)) return;
+                var currentAsmPath = Path.GetFullPath(asmLoc);
                 foreach (var dir in Directory.GetDirectories(bundleRoot, "Contents*"))
                 {
                     var fullDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -283,8 +292,12 @@ namespace AutoCADMepAi.Services
                 File.WriteAllText(targetPkgXmlPath, pkgXml, new UTF8Encoding(false));
 
                 // Kích hoạt Hot-Reload nạp nóng PolaMep.Core.dll mới ngay lập tức (không cần tắt AutoCAD)!
-                string currentSeriesFolder = new DirectoryInfo(
-                    Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "").Name;
+                string activeLoc = !string.IsNullOrWhiteSpace(ActiveCoreDllPath)
+                    ? ActiveCoreDllPath
+                    : Assembly.GetExecutingAssembly().Location;
+                string currentSeriesFolder = !string.IsNullOrWhiteSpace(activeLoc)
+                    ? new DirectoryInfo(Path.GetDirectoryName(activeLoc) ?? "").Name
+                    : "2021-2024";
                 string newCoreDllPath = Path.Combine(targetContentsDir, currentSeriesFolder, "PolaMep.Core.dll");
 
                 if (OnHotReloadRequested != null && File.Exists(newCoreDllPath))

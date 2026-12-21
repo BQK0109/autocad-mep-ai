@@ -194,7 +194,10 @@ namespace PolaMepLoader
             _coreAlc = new CollectibleCoreContext(coreDir);
             _coreAssembly = _coreAlc.LoadFromAssemblyPath(coreDllPath);
 #else
-            _coreAssembly = Assembly.LoadFrom(coreDllPath);
+            // .NET Framework 4.8: Assembly.LoadFrom() bị cache theo simple name và trả lại bản cũ!
+            // Assembly.Load(byte[]) nạp trực tiếp byte DLL mới vào RAM -> vượt qua cache 100% và lên bản mới tức thì!
+            byte[] dllBytes = File.ReadAllBytes(coreDllPath);
+            _coreAssembly = Assembly.Load(dllBytes);
 #endif
             _coreHostType = _coreAssembly.GetType("AutoCADMepAi.PluginEntry", throwOnError: true);
 
@@ -202,7 +205,15 @@ namespace PolaMepLoader
             if (initMethod != null)
             {
                 Action<string> reloadCallback = HotReload;
-                initMethod.Invoke(null, new object[] { reloadCallback, reopenChat });
+                var parms = initMethod.GetParameters();
+                if (parms.Length >= 3)
+                {
+                    initMethod.Invoke(null, new object[] { reloadCallback, reopenChat, coreDllPath });
+                }
+                else
+                {
+                    initMethod.Invoke(null, new object[] { reloadCallback, reopenChat });
+                }
             }
 
             if (isHotReload)
