@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.3.1",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.3.1/AutoCADMepAi-v3.3.1.zip",
-    "sha256":  "89c3e91e4d503b855c2a5b07eab05e87aad4418bb248ce9a891420ad542a517d",
-    "releaseNotes":  "Bổ sung Banner Logo thương hiệu to đầy đủ (POLARIS CONSULTANTS — Orienting Space – Building Sustainability) ở góc phải cùng thanh Ribbon."
+    "version":  "3.4.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.4.0/AutoCADMepAi-v3.4.0.zip",
+    "sha256":  "6f526f402c04f2480f0b3118d2c0662cd03170375819f0fc25c3c9989a6e708f",
+    "releaseNotes":  "Nâng cấp bộ Auto-Update ngầm không cần đóng AutoCAD (cài song song vào thư mục Contents_vX.Y.Z, không hiện cửa sổ CMD chờ, tự dọn bản cũ khi mở lại CAD)."
 }
