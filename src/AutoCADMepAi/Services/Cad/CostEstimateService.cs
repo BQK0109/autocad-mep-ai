@@ -53,7 +53,7 @@ namespace AutoCADMepAi.Services.Cad
                     : InferDefaultMaterialPrice(b.DisplayName, b.SystemGroup);
                 double labPrice = (rule != null && rule.LaborUnitPriceVnd > 0)
                     ? rule.LaborUnitPriceVnd
-                    : Math.Round(matPrice * 0.20, -3);
+                    : Math.Round((matPrice * 0.20) / 1000.0) * 1000.0;
 
                 report.Lines.Add(new CostEstimateLine
                 {
