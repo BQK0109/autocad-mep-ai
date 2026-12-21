@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.7.2",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.2/AutoCADMepAi-v3.7.2.zip",
-    "sha256":  "ecd56b31851608bebe930e1733b0f8816fdc29b08a1e12ef73d76bba880d8189",
-    "releaseNotes":  "v3.7.2: Fix loi CleanupOldVersionFolders xoa nham thu muc Contents_v moi sau khi Hot-Reload."
+    "version":  "3.7.3",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.3/AutoCADMepAi-v3.7.3.zip",
+    "sha256":  "5403fb131bada8c84863f3917f5688e05dd886e8591c36714608cec2348325f0",
+    "releaseNotes":  "v3.7.3: Fix loi eNotApplicable (DBText AlignmentPoint) khi ve Mang cap 40% (MEPAI_TRAY) va ve So do Truc dung Riser (MEPAI_RISER)."
 }
