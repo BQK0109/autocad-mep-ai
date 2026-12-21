@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -232,6 +233,33 @@ namespace AutoCADMepAi.UI
                 glyph: "CLR"));
             tab.Panels.Add(new RibbonPanel { Source = docPanelSource });
 
+            // Panel 5: Thương hiệu Polaris Consultants & Góp ý (bên phải cùng của thanh Ribbon)
+            var brandPanelSource = new RibbonPanelSource { Title = "Polaris Consultants" };
+            brandPanelSource.Items.Add(new RibbonButton
+            {
+                Id = "MEPAI_BTN_POLARIS_BRAND",
+                Name = "Polaris Consultants",
+                Text = "Polaris\nConsultants",
+                ShowText = true,
+                ShowImage = true,
+                Size = RibbonItemSize.Large,
+                Orientation = System.Windows.Controls.Orientation.Vertical,
+                LargeImage = CreateBrandLogoBadge(32),
+                Image = CreateBrandLogoBadge(16),
+                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\nBấm để xem thông tin & gửi góp ý tới contact@polarisconsultants.com.vn",
+                CommandParameter = "MEPAI_FEEDBACK",
+                CommandHandler = new RibbonCommandHandler()
+            });
+
+            brandPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_FEEDBACK",
+                text: "Góp ý &\nHỗ trợ",
+                command: "MEPAI_FEEDBACK",
+                tooltip: "Gửi góp ý tính năng hoặc báo lỗi về email contact@polarisconsultants.com.vn.",
+                bgColor: Color.FromRgb(14, 65, 116),
+                glyph: "✉"));
+            tab.Panels.Add(new RibbonPanel { Source = brandPanelSource });
+
             ribbon.Tabs.Add(tab);
             _initialized = true;
         }
@@ -259,6 +287,55 @@ namespace AutoCADMepAi.UI
                 CommandParameter = command,
                 CommandHandler = new RibbonCommandHandler()
             };
+        }
+
+        private static ImageSource CreateBrandLogoBadge(int size)
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-icon.png"))
+                {
+                    if (stream != null)
+                    {
+                        var logo = new BitmapImage();
+                        logo.BeginInit();
+                        logo.CacheOption = BitmapCacheOption.OnLoad;
+                        logo.StreamSource = stream;
+                        logo.EndInit();
+                        logo.Freeze();
+
+                        var visual = new DrawingVisual();
+                        using (var dc = visual.RenderOpen())
+                        {
+                            var rect = new Rect(0.5, 0.5, size - 1, size - 1);
+                            var radius = size * 0.20;
+                            dc.DrawRoundedRectangle(
+                                Brushes.White,
+                                new Pen(new SolidColorBrush(Color.FromRgb(14, 65, 116)), Math.Max(1.0, size * 0.04)),
+                                rect, radius, radius);
+
+                            double pad = size * 0.12;
+                            double avail = size - pad * 2;
+                            double scale = Math.Min(avail / logo.PixelWidth, avail / logo.PixelHeight);
+                            double w = logo.PixelWidth * scale;
+                            double h = logo.PixelHeight * scale;
+                            dc.DrawImage(logo, new Rect((size - w) / 2.0, (size - h) / 2.0, w, h));
+                        }
+
+                        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+                        rtb.Render(visual);
+                        rtb.Freeze();
+                        return rtb;
+                    }
+                }
+            }
+            catch
+            {
+                // Fallback to badge
+            }
+
+            return CreateBadgeIcon(size, Color.FromRgb(14, 65, 116), "PC");
         }
 
         private static ImageSource CreateBadgeIcon(int size, Color bgColor, string glyph)

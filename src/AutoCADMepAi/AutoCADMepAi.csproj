@@ -13,7 +13,7 @@
     <RootNamespace>AutoCADMepAi</RootNamespace>
     <AutoCAD2023Path Condition="'$(AutoCAD2023Path)' == ''">C:\Program Files\Autodesk\AutoCAD 2023</AutoCAD2023Path>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>3.1.0</Version>
+    <Version>3.2.0</Version>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <EnableDynamicLoading Condition="'$(AcadSeries)' == 'R25'">true</EnableDynamicLoading>
   </PropertyGroup>
@@ -59,6 +59,11 @@
   <ItemGroup Condition="'$(AcadSeries)' == 'R25'">
     <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\polaris-brand.png" LogicalName="AutoCADMepAi.Assets.polaris-brand.png" />
+    <EmbeddedResource Include="Assets\polaris-icon.png" LogicalName="AutoCADMepAi.Assets.polaris-icon.png" />
   </ItemGroup>
 
 </Project>

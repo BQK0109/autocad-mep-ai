@@ -41,7 +41,7 @@ namespace AutoCADMepAi.Models
 
     public class CompanyBoqConfig
     {
-        public string CompanyName { get; set; } = "CÔNG TY TƯ VẤN THIẾT KẾ MEP/ELV";
+        public string CompanyName { get; set; } = "POLARIS CONSULTANTS";
         public double CableReservePercent { get; set; } = 10.0;
         public double DeviceReservePercent { get; set; } = 0.0;
         public List<BlockMappingRule> Rules { get; set; } = new List<BlockMappingRule>();

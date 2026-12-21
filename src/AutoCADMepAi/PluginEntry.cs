@@ -23,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.1] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.2] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -202,6 +202,13 @@ namespace AutoCADMepAi
                 StandardBlockLibraryService.InsertStandardBlockInteractive(
                     Application.DocumentManager.MdiActiveDocument, win.SelectedBlock);
             }
+        }
+
+        [CommandMethod("MEPAI_FEEDBACK", CommandFlags.Modal)]
+        public static void RunFeedbackCommand()
+        {
+            var win = new FeedbackWindow();
+            win.ShowDialog();
         }
 
         [CommandMethod("MEPAI_LEGEND")]

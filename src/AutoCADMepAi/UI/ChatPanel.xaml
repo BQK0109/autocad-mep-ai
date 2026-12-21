@@ -79,7 +79,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Vertical" Margin="0,0,8,0">
-                <TextBlock Text="PolaMEP AI Assistant v3.1" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="PolaMEP AI Assistant v3.2" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
