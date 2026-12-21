@@ -38,7 +38,7 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.4.0";
+        public const string CurrentVersion = "3.4.1";
 
         private static readonly HttpClient Http;
 

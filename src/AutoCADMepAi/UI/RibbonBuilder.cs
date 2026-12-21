@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -182,7 +183,7 @@ namespace AutoCADMepAi.UI
                 "Clear all QA/QC highlight circles on layer MEP_AI_QA_ISSUES.", "clear"));
             tab.Panels.Add(new RibbonPanel { Source = p4 });
 
-            // Panel 5: Ngôn ngữ VI/EN, Góp ý & Logo to Polaris Consultants (bên phải cùng thanh Ribbon)
+            // Panel 5: Ngôn ngữ VI/EN & Góp ý (Logo to Polaris được ghim cố định sát góc phải thanh Ribbon)
             var p5 = CreatePanel("Polaris Consultants", "Polaris Consultants");
 
             p5.Items.Add(CreateVectorButton("MEPAI_BTN_LANG", "Ngôn ngữ\nVI / EN", "Language\nEN / VI", "MEPAI_LANG",
@@ -193,11 +194,10 @@ namespace AutoCADMepAi.UI
                 "Gửi góp ý tính năng hoặc báo lỗi về email contact@polarisconsultants.com.vn.",
                 "Send feature feedback or bug reports to contact@polarisconsultants.com.vn.", "mail"));
 
-            p5.Items.Add(CreateBigBrandBannerGallery());
-
             tab.Panels.Add(new RibbonPanel { Source = p5 });
 
             ribbon.Tabs.Add(tab);
+            AttachRightCornerLogo(ribbon, tab);
             _initialized = true;
         }
 
@@ -471,152 +471,141 @@ namespace AutoCADMepAi.UI
             return rtb;
         }
 
-        private static RibbonGallery CreateBigBrandBannerGallery()
-        {
-            var bannerImg = CreateFullBrandBannerImage(146, 62);
+        private static PolarisRibbonLogoAdorner _logoAdorner;
 
-            var gallery = new RibbonGallery
-            {
-                Id = "MEPAI_POLARIS_BANNER",
-                Name = "Polaris Consultants Banner",
-                DisplayMode = GalleryDisplayMode.Window,
-                RowsInWindowMode = 1,
-                ItemWidth = 152,
-                ItemHeight = 66,
-                MinWidth = 156,
-                Width = 156,
-                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn"
-            };
-
-            // DataTemplate hiển thị trọn vẹn ảnh banner 146x62 không bị thu nhỏ về 32x32
-            var template = new DataTemplate();
-            var imgFactory = new FrameworkElementFactory(typeof(Image));
-            imgFactory.SetBinding(Image.SourceProperty, new Binding("LargeImage"));
-            imgFactory.SetValue(Image.WidthProperty, 146.0);
-            imgFactory.SetValue(Image.HeightProperty, 62.0);
-            imgFactory.SetValue(Image.StretchProperty, Stretch.Uniform);
-            imgFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            imgFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-            template.VisualTree = imgFactory;
-            gallery.ItemTemplate = template;
-
-            var item = new RibbonButton
-            {
-                Id = "MEPAI_BTN_POLARIS_BANNER_ITEM",
-                Name = "Polaris Consultants",
-                ShowText = false,
-                ShowImage = true,
-                LargeImage = bannerImg,
-                Image = bannerImg,
-                CommandParameter = "MEPAI_FEEDBACK",
-                CommandHandler = new RibbonCommandHandler(),
-                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\nBấm để mở hộp thoại Góp ý (contact@polarisconsultants.com.vn)"
-            };
-
-            gallery.Items.Add(item);
-            gallery.Current = item;
-            gallery.CurrentChanged += (s, e) =>
-            {
-                var doc = AcadApp.DocumentManager.MdiActiveDocument;
-                doc?.SendStringToExecute("MEPAI_FEEDBACK ", true, false, false);
-            };
-
-            return gallery;
-        }
-
-        private static ImageSource CreateFullBrandBannerImage(int width, int height)
+        private static void AttachRightCornerLogo(RibbonControl ribbon, RibbonTab targetTab)
         {
             try
             {
-                var asm = Assembly.GetExecutingAssembly();
-                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-brand.png"))
+                void TryAttach()
                 {
-                    if (stream != null)
-                    {
-                        var logo = new BitmapImage();
-                        logo.BeginInit();
-                        logo.CacheOption = BitmapCacheOption.OnLoad;
-                        logo.StreamSource = stream;
-                        logo.EndInit();
-                        logo.Freeze();
+                    if (_logoAdorner != null) return;
+                    var layer = AdornerLayer.GetAdornerLayer(ribbon);
+                    if (layer == null) return;
 
-                        // Render độ phân giải 2x (HiDPI) cho cực sắc nét
-                        int pxW = width * 2;
-                        int pxH = height * 2;
-                        var visual = new DrawingVisual();
-                        using (var dc = visual.RenderOpen())
-                        {
-                            var rect = new Rect(2, 2, pxW - 4, pxH - 4);
-                            dc.DrawRoundedRectangle(
-                                Brushes.White,
-                                new Pen(new SolidColorBrush(PolarisBorder), 2.5),
-                                rect, 14, 14);
-
-                            double padX = 12, padY = 8;
-                            double availW = pxW - padX * 2;
-                            double availH = pxH - padY * 2;
-                            double scale = Math.Min(availW / logo.PixelWidth, availH / logo.PixelHeight);
-                            double w = logo.PixelWidth * scale;
-                            double h = logo.PixelHeight * scale;
-                            dc.DrawImage(logo, new Rect((pxW - w) / 2.0, (pxH - h) / 2.0, w, h));
-                        }
-
-                        var rtb = new RenderTargetBitmap(pxW, pxH, 192, 192, PixelFormats.Pbgra32);
-                        rtb.Render(visual);
-                        rtb.Freeze();
-                        return rtb;
-                    }
+                    _logoAdorner = new PolarisRibbonLogoAdorner(ribbon, targetTab);
+                    layer.Add(_logoAdorner);
+                    _logoAdorner.UpdateVisibility();
                 }
+
+                if (ribbon.IsLoaded)
+                {
+                    TryAttach();
+                }
+                else
+                {
+                    ribbon.Loaded += (s, e) => TryAttach();
+                }
+
+                ribbon.PropertyChanged += (s, e) =>
+                {
+                    if (_logoAdorner == null) TryAttach();
+                    _logoAdorner?.UpdateVisibility();
+                };
+
+                ribbon.SizeChanged += (s, e) =>
+                {
+                    if (_logoAdorner == null) TryAttach();
+                    _logoAdorner?.InvalidateArrange();
+                };
             }
             catch { }
-
-            return CreateBrandLogoBadge(32);
         }
 
-        private static ImageSource CreateBrandLogoBadge(int size)
+        private class PolarisRibbonLogoAdorner : Adorner
         {
-            try
+            private readonly RibbonControl _ribbon;
+            private readonly RibbonTab _targetTab;
+            private readonly Border _badge;
+            private const double BadgeWidth = 74.0;
+            private const double BadgeHeight = 76.0;
+
+            public PolarisRibbonLogoAdorner(RibbonControl ribbon, RibbonTab targetTab) : base(ribbon)
             {
-                var asm = Assembly.GetExecutingAssembly();
-                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-icon.png"))
+                _ribbon = ribbon;
+                _targetTab = targetTab;
+
+                var img = new Image
                 {
-                    if (stream != null)
+                    Source = LoadPolarisChatLogo(),
+                    Stretch = Stretch.Uniform,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+
+                _badge = new Border
+                {
+                    Width = BadgeWidth,
+                    Height = BadgeHeight,
+                    Background = Brushes.White,
+                    BorderBrush = new SolidColorBrush(PolarisBorder),
+                    BorderThickness = new Thickness(1.5),
+                    CornerRadius = new CornerRadius(7),
+                    Padding = new Thickness(5),
+                    Cursor = Cursors.Hand,
+                    ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn",
+                    Child = img
+                };
+
+                _badge.MouseLeftButtonUp += (s, e) =>
+                {
+                    var doc = AcadApp.DocumentManager.MdiActiveDocument;
+                    doc?.SendStringToExecute("MEPAI_FEEDBACK ", true, false, false);
+                };
+
+                AddVisualChild(_badge);
+                AddLogicalChild(_badge);
+            }
+
+            public void UpdateVisibility()
+            {
+                bool active = _ribbon.ActiveTab != null &&
+                              string.Equals(_ribbon.ActiveTab.Id, _targetTab.Id, StringComparison.OrdinalIgnoreCase);
+                Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+                if (active) InvalidateArrange();
+            }
+
+            protected override int VisualChildrenCount => 1;
+
+            protected override Visual GetVisualChild(int index) => _badge;
+
+            protected override Size MeasureOverride(Size constraint)
+            {
+                _badge.Measure(new Size(BadgeWidth, BadgeHeight));
+                return constraint;
+            }
+
+            protected override Size ArrangeOverride(Size finalSize)
+            {
+                double x = Math.Max(0, finalSize.Width - BadgeWidth - 12.0);
+                double y = Math.Max(26.0, finalSize.Height - BadgeHeight - 8.0);
+                _badge.Arrange(new Rect(x, y, BadgeWidth, BadgeHeight));
+                return finalSize;
+            }
+
+            private static ImageSource LoadPolarisChatLogo()
+            {
+                try
+                {
+                    var asm = Assembly.GetExecutingAssembly();
+                    using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-chat-logo.png"))
                     {
-                        var logo = new BitmapImage();
-                        logo.BeginInit();
-                        logo.CacheOption = BitmapCacheOption.OnLoad;
-                        logo.StreamSource = stream;
-                        logo.EndInit();
-                        logo.Freeze();
-
-                        var visual = new DrawingVisual();
-                        using (var dc = visual.RenderOpen())
+                        if (stream != null)
                         {
-                            var rect = new Rect(0.5, 0.5, size - 1, size - 1);
-                            var radius = size * 0.20;
-                            dc.DrawRoundedRectangle(
-                                Brushes.White,
-                                new Pen(new SolidColorBrush(PolarisBorder), Math.Max(1.0, size * 0.045)),
-                                rect, radius, radius);
-
-                            double pad = size * 0.12;
-                            double avail = size - pad * 2;
-                            double scale = Math.Min(avail / logo.PixelWidth, avail / logo.PixelHeight);
-                            double w = logo.PixelWidth * scale;
-                            double h = logo.PixelHeight * scale;
-                            dc.DrawImage(logo, new Rect((size - w) / 2.0, (size - h) / 2.0, w, h));
+                            var bmp = new BitmapImage();
+                            bmp.BeginInit();
+                            bmp.CacheOption = BitmapCacheOption.OnLoad;
+                            bmp.StreamSource = stream;
+                            bmp.EndInit();
+                            bmp.Freeze();
+                            return bmp;
                         }
-
-                        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-                        rtb.Render(visual);
-                        rtb.Freeze();
-                        return rtb;
                     }
                 }
+                catch { }
+                return null;
             }
-            catch { }
-
-            return CreatePolarisVectorIcon(size, "chat");
         }
 
         private class RibbonCommandHandler : ICommand
