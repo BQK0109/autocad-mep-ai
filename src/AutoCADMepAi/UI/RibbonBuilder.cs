@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -180,25 +182,8 @@ namespace AutoCADMepAi.UI
                 "Clear all QA/QC highlight circles on layer MEP_AI_QA_ISSUES.", "clear"));
             tab.Panels.Add(new RibbonPanel { Source = p4 });
 
-            // Panel 5: Thương hiệu Polaris Consultants, Ngôn ngữ VI/EN & Góp ý
+            // Panel 5: Ngôn ngữ VI/EN, Góp ý & Logo to Polaris Consultants (bên phải cùng thanh Ribbon)
             var p5 = CreatePanel("Polaris Consultants", "Polaris Consultants");
-
-            var brandBtn = new RibbonButton
-            {
-                Id = "MEPAI_BTN_POLARIS_BRAND",
-                Name = "Polaris Consultants",
-                Text = "Polaris\nConsultants",
-                ShowText = true,
-                ShowImage = true,
-                Size = RibbonItemSize.Large,
-                Orientation = System.Windows.Controls.Orientation.Vertical,
-                LargeImage = CreateBrandLogoBadge(32),
-                Image = CreateBrandLogoBadge(16),
-                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn",
-                CommandParameter = "MEPAI_FEEDBACK",
-                CommandHandler = new RibbonCommandHandler()
-            };
-            p5.Items.Add(brandBtn);
 
             p5.Items.Add(CreateVectorButton("MEPAI_BTN_LANG", "Ngôn ngữ\nVI / EN", "Language\nEN / VI", "MEPAI_LANG",
                 "Chuyển đổi ngay giữa Tiếng Việt và Tiếng Anh cho toàn bộ giao diện PolaMEP.",
@@ -207,6 +192,8 @@ namespace AutoCADMepAi.UI
             p5.Items.Add(CreateVectorButton("MEPAI_BTN_FEEDBACK", "Góp ý &\nHỗ trợ", "Feedback &\nSupport", "MEPAI_FEEDBACK",
                 "Gửi góp ý tính năng hoặc báo lỗi về email contact@polarisconsultants.com.vn.",
                 "Send feature feedback or bug reports to contact@polarisconsultants.com.vn.", "mail"));
+
+            p5.Items.Add(CreateBigBrandBannerGallery());
 
             tab.Panels.Add(new RibbonPanel { Source = p5 });
 
@@ -482,6 +469,108 @@ namespace AutoCADMepAi.UI
             rtb.Render(visual);
             rtb.Freeze();
             return rtb;
+        }
+
+        private static RibbonGallery CreateBigBrandBannerGallery()
+        {
+            var bannerImg = CreateFullBrandBannerImage(146, 62);
+
+            var gallery = new RibbonGallery
+            {
+                Id = "MEPAI_POLARIS_BANNER",
+                Name = "Polaris Consultants Banner",
+                DisplayMode = GalleryDisplayMode.Window,
+                RowsInWindowMode = 1,
+                ItemWidth = 152,
+                ItemHeight = 66,
+                MinWidth = 156,
+                Width = 156,
+                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn"
+            };
+
+            // DataTemplate hiển thị trọn vẹn ảnh banner 146x62 không bị thu nhỏ về 32x32
+            var template = new DataTemplate();
+            var imgFactory = new FrameworkElementFactory(typeof(Image));
+            imgFactory.SetBinding(Image.SourceProperty, new Binding("LargeImage"));
+            imgFactory.SetValue(Image.WidthProperty, 146.0);
+            imgFactory.SetValue(Image.HeightProperty, 62.0);
+            imgFactory.SetValue(Image.StretchProperty, Stretch.Uniform);
+            imgFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            imgFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            template.VisualTree = imgFactory;
+            gallery.ItemTemplate = template;
+
+            var item = new RibbonButton
+            {
+                Id = "MEPAI_BTN_POLARIS_BANNER_ITEM",
+                Name = "Polaris Consultants",
+                ShowText = false,
+                ShowImage = true,
+                LargeImage = bannerImg,
+                Image = bannerImg,
+                CommandParameter = "MEPAI_FEEDBACK",
+                CommandHandler = new RibbonCommandHandler(),
+                ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\nBấm để mở hộp thoại Góp ý (contact@polarisconsultants.com.vn)"
+            };
+
+            gallery.Items.Add(item);
+            gallery.Current = item;
+            gallery.CurrentChanged += (s, e) =>
+            {
+                var doc = AcadApp.DocumentManager.MdiActiveDocument;
+                doc?.SendStringToExecute("MEPAI_FEEDBACK ", true, false, false);
+            };
+
+            return gallery;
+        }
+
+        private static ImageSource CreateFullBrandBannerImage(int width, int height)
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-brand.png"))
+                {
+                    if (stream != null)
+                    {
+                        var logo = new BitmapImage();
+                        logo.BeginInit();
+                        logo.CacheOption = BitmapCacheOption.OnLoad;
+                        logo.StreamSource = stream;
+                        logo.EndInit();
+                        logo.Freeze();
+
+                        // Render độ phân giải 2x (HiDPI) cho cực sắc nét
+                        int pxW = width * 2;
+                        int pxH = height * 2;
+                        var visual = new DrawingVisual();
+                        using (var dc = visual.RenderOpen())
+                        {
+                            var rect = new Rect(2, 2, pxW - 4, pxH - 4);
+                            dc.DrawRoundedRectangle(
+                                Brushes.White,
+                                new Pen(new SolidColorBrush(PolarisBorder), 2.5),
+                                rect, 14, 14);
+
+                            double padX = 12, padY = 8;
+                            double availW = pxW - padX * 2;
+                            double availH = pxH - padY * 2;
+                            double scale = Math.Min(availW / logo.PixelWidth, availH / logo.PixelHeight);
+                            double w = logo.PixelWidth * scale;
+                            double h = logo.PixelHeight * scale;
+                            dc.DrawImage(logo, new Rect((pxW - w) / 2.0, (pxH - h) / 2.0, w, h));
+                        }
+
+                        var rtb = new RenderTargetBitmap(pxW, pxH, 192, 192, PixelFormats.Pbgra32);
+                        rtb.Render(visual);
+                        rtb.Freeze();
+                        return rtb;
+                    }
+                }
+            }
+            catch { }
+
+            return CreateBrandLogoBadge(32);
         }
 
         private static ImageSource CreateBrandLogoBadge(int size)
