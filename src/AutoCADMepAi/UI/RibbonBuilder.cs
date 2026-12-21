@@ -471,141 +471,130 @@ namespace AutoCADMepAi.UI
             return rtb;
         }
 
-        private static PolarisRibbonLogoAdorner _logoAdorner;
+        private static Border _rightCornerLogoBadge;
 
         private static void AttachRightCornerLogo(RibbonControl ribbon, RibbonTab targetTab)
         {
             try
             {
+                void UpdateVisibility()
+                {
+                    if (_rightCornerLogoBadge == null) return;
+                    bool active = ribbon.ActiveTab != null &&
+                                  string.Equals(ribbon.ActiveTab.Id, targetTab.Id, StringComparison.OrdinalIgnoreCase);
+                    _rightCornerLogoBadge.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+                }
+
                 void TryAttach()
                 {
-                    if (_logoAdorner != null) return;
-                    var layer = AdornerLayer.GetAdornerLayer(ribbon);
-                    if (layer == null) return;
+                    if (_rightCornerLogoBadge != null)
+                    {
+                        UpdateVisibility();
+                        return;
+                    }
 
-                    _logoAdorner = new PolarisRibbonLogoAdorner(ribbon, targetTab);
-                    layer.Add(_logoAdorner);
-                    _logoAdorner.UpdateVisibility();
+                    // Tìm Grid gốc bên trong ControlTemplate của RibbonControl
+                    var hostGrid = FindFirstVisualChild<Grid>(ribbon);
+                    if (hostGrid == null) return;
+
+                    var img = new Image
+                    {
+                        Source = LoadPolarisChatLogo(),
+                        Stretch = Stretch.Uniform,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+
+                    var badge = new Border
+                    {
+                        Width = 74,
+                        Height = 76,
+                        Background = Brushes.White,
+                        BorderBrush = new SolidColorBrush(PolarisBorder),
+                        BorderThickness = new Thickness(1.5),
+                        CornerRadius = new CornerRadius(7),
+                        Padding = new Thickness(5),
+                        Margin = new Thickness(0, 0, 12, 8),
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        VerticalAlignment = VerticalAlignment.Bottom,
+                        Cursor = Cursors.Hand,
+                        ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn",
+                        Child = img
+                    };
+
+                    badge.MouseLeftButtonUp += (s, e) =>
+                    {
+                        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+                        doc?.SendStringToExecute("MEPAI_FEEDBACK ", true, false, false);
+                    };
+
+                    if (hostGrid.ColumnDefinitions.Count > 1)
+                        Grid.SetColumnSpan(badge, hostGrid.ColumnDefinitions.Count);
+                    if (hostGrid.RowDefinitions.Count > 1)
+                        Grid.SetRowSpan(badge, hostGrid.RowDefinitions.Count);
+                    Panel.SetZIndex(badge, 999);
+
+                    hostGrid.Children.Add(badge);
+                    _rightCornerLogoBadge = badge;
+                    UpdateVisibility();
                 }
 
-                if (ribbon.IsLoaded)
+                TryAttach();
+                ribbon.Loaded += (s, e) => TryAttach();
+                ribbon.LayoutUpdated += (s, e) =>
                 {
-                    TryAttach();
-                }
-                else
-                {
-                    ribbon.Loaded += (s, e) => TryAttach();
-                }
-
+                    if (_rightCornerLogoBadge == null) TryAttach();
+                };
                 ribbon.PropertyChanged += (s, e) =>
                 {
-                    if (_logoAdorner == null) TryAttach();
-                    _logoAdorner?.UpdateVisibility();
-                };
-
-                ribbon.SizeChanged += (s, e) =>
-                {
-                    if (_logoAdorner == null) TryAttach();
-                    _logoAdorner?.InvalidateArrange();
+                    if (_rightCornerLogoBadge == null) TryAttach();
+                    UpdateVisibility();
                 };
             }
             catch { }
         }
 
-        private class PolarisRibbonLogoAdorner : Adorner
+        private static T FindFirstVisualChild<T>(DependencyObject parent) where T : DependencyObject
         {
-            private readonly RibbonControl _ribbon;
-            private readonly RibbonTab _targetTab;
-            private readonly Border _badge;
-            private const double BadgeWidth = 74.0;
-            private const double BadgeHeight = 76.0;
-
-            public PolarisRibbonLogoAdorner(RibbonControl ribbon, RibbonTab targetTab) : base(ribbon)
+            if (parent == null) return null;
+            var queue = new Queue<DependencyObject>();
+            queue.Enqueue(parent);
+            while (queue.Count > 0)
             {
-                _ribbon = ribbon;
-                _targetTab = targetTab;
-
-                var img = new Image
+                var current = queue.Dequeue();
+                int count = VisualTreeHelper.GetChildrenCount(current);
+                for (int i = 0; i < count; i++)
                 {
-                    Source = LoadPolarisChatLogo(),
-                    Stretch = Stretch.Uniform,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                    var child = VisualTreeHelper.GetChild(current, i);
+                    if (child is T matched) return matched;
+                    queue.Enqueue(child);
+                }
+            }
+            return null;
+        }
 
-                _badge = new Border
+        private static ImageSource LoadPolarisChatLogo()
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-chat-logo.png"))
                 {
-                    Width = BadgeWidth,
-                    Height = BadgeHeight,
-                    Background = Brushes.White,
-                    BorderBrush = new SolidColorBrush(PolarisBorder),
-                    BorderThickness = new Thickness(1.5),
-                    CornerRadius = new CornerRadius(7),
-                    Padding = new Thickness(5),
-                    Cursor = Cursors.Hand,
-                    ToolTip = "POLARIS CONSULTANTS — Orienting Space – Building Sustainability\ncontact@polarisconsultants.com.vn",
-                    Child = img
-                };
-
-                _badge.MouseLeftButtonUp += (s, e) =>
-                {
-                    var doc = AcadApp.DocumentManager.MdiActiveDocument;
-                    doc?.SendStringToExecute("MEPAI_FEEDBACK ", true, false, false);
-                };
-
-                AddVisualChild(_badge);
-                AddLogicalChild(_badge);
-            }
-
-            public void UpdateVisibility()
-            {
-                bool active = _ribbon.ActiveTab != null &&
-                              string.Equals(_ribbon.ActiveTab.Id, _targetTab.Id, StringComparison.OrdinalIgnoreCase);
-                Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-                if (active) InvalidateArrange();
-            }
-
-            protected override int VisualChildrenCount => 1;
-
-            protected override Visual GetVisualChild(int index) => _badge;
-
-            protected override Size MeasureOverride(Size constraint)
-            {
-                _badge.Measure(new Size(BadgeWidth, BadgeHeight));
-                return constraint;
-            }
-
-            protected override Size ArrangeOverride(Size finalSize)
-            {
-                double x = Math.Max(0, finalSize.Width - BadgeWidth - 12.0);
-                double y = Math.Max(26.0, finalSize.Height - BadgeHeight - 8.0);
-                _badge.Arrange(new Rect(x, y, BadgeWidth, BadgeHeight));
-                return finalSize;
-            }
-
-            private static ImageSource LoadPolarisChatLogo()
-            {
-                try
-                {
-                    var asm = Assembly.GetExecutingAssembly();
-                    using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-chat-logo.png"))
+                    if (stream != null)
                     {
-                        if (stream != null)
-                        {
-                            var bmp = new BitmapImage();
-                            bmp.BeginInit();
-                            bmp.CacheOption = BitmapCacheOption.OnLoad;
-                            bmp.StreamSource = stream;
-                            bmp.EndInit();
-                            bmp.Freeze();
-                            return bmp;
-                        }
+                        var bmp = new BitmapImage();
+                        bmp.BeginInit();
+                        bmp.CacheOption = BitmapCacheOption.OnLoad;
+                        bmp.StreamSource = stream;
+                        bmp.EndInit();
+                        bmp.Freeze();
+                        return bmp;
                     }
                 }
-                catch { }
-                return null;
             }
+            catch { }
+            return null;
         }
 
         private class RibbonCommandHandler : ICommand
