@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "2.3.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.3.0/AutoCADMepAi-v2.3.0.zip",
-    "sha256":  "16768e4a4bcd0132d16ac778569d6736bad1a912dc4bcd25f6016698e30582bd",
-    "releaseNotes":  "Thêm tính năng Rải đèn/thiết bị theo phòng (khung chữ nhật hoặc Polyline, nhập số hàng/cột, khoảng cách tâm đèn đến tường và khoảng cách giữa 2 đèn, tự canh hợp lý, xem trước trước khi xác nhận)."
+    "version":  "2.4.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.4.0/AutoCADMepAi-v2.4.0.zip",
+    "sha256":  "9b35490f69d9b28a59c7f585914bc2014ec9fb0e4c9d8929c266a10d4b7d7115",
+    "releaseNotes":  "Thêm 2 tính năng mới: Tự động nối dây thiết bị (MEPAI_WIRE - kiểu Cong/Vuông góc/Thẳng, tìm đường ngắn nhất) và Kiểm tra vùng phủ/điểm mù (MEPAI_COVERAGE - Báo cháy 5.5m, Wi-Fi 12m, hình quạt góc nhìn Camera 90°/15m)."
 }
