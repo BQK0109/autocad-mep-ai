@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.3.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.3.0/AutoCADMepAi-v3.3.0.zip",
-    "sha256":  "2e3e7e316f8e899b8ab6408b985bc842c97bd1eed6c2102d626f9863f8320289",
-    "releaseNotes":  "PolaMEP Tool v3.3.0 - Đại tu giao diện Polaris: Bỏ dãy nút dư trong Chat, đưa Logo Polaris lên góc trên phải Chat \u0026 chuyển Cài đặt/Mới xuống dưới, thiết kế lại thẻ Cài đặt hiển thị rõ phiên bản, bổ sung song ngữ Việt/Anh (VI/EN) đổi tức thì và bộ icon vector tự vẽ phối màu Polaris Navy Gradient (#174374 -\u003e #2B6CB0)."
+    "version":  "3.3.1",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.3.1/AutoCADMepAi-v3.3.1.zip",
+    "sha256":  "89c3e91e4d503b855c2a5b07eab05e87aad4418bb248ce9a891420ad542a517d",
+    "releaseNotes":  "Bổ sung Banner Logo thương hiệu to đầy đủ (POLARIS CONSULTANTS — Orienting Space – Building Sustainability) ở góc phải cùng thanh Ribbon."
 }
