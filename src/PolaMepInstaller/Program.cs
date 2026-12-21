@@ -9,7 +9,7 @@ namespace PolaMepInstaller
 {
     internal static class Program
     {
-        private const string AppTitle = "PolaMEP Tool v3.4.2 — Cài đặt cho AutoCAD 2020-2026";
+        private const string AppTitle = "PolaMEP Tool v3.5.0 — Cài đặt cho AutoCAD 2020-2026";
 
         [STAThread]
         private static void Main(string[] args)
@@ -25,7 +25,7 @@ namespace PolaMepInstaller
 
             // Xác nhận trước khi cài
             var confirm = MessageBox.Show(
-                "Bạn có muốn cài đặt (hoặc cập nhật) PolaMEP Tool v3.4.2 cho AutoCAD 2020 - 2026?\n\n" +
+                "Bạn có muốn cài đặt (hoặc cập nhật) PolaMEP Tool v3.5.0 cho AutoCAD 2020 - 2026?\n\n" +
                 "• Hỗ trợ tự động AutoCAD 2020, 2021-2024 và 2025-2026\n" +
                 "• Tự động nạp mỗi khi mở AutoCAD (không cần NETLOAD)\n" +
                 "• Tự tạo Tab 'MEP/ELV AI' trên thanh Ribbon\n" +

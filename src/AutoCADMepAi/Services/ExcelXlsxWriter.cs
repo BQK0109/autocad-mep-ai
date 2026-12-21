@@ -72,6 +72,104 @@ namespace AutoCADMepAi.Services
             return filePath;
         }
 
+        public static string ExportDrawingListWorkbook(
+            List<DrawingListEntry> entries,
+            CompanyBoqConfig config,
+            string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName)
+                ? "POLARIS CONSULTANTS — MEP/ELV"
+                : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 22.0, 48.0, 12.0, 10.0, 28.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — DANH MỤC BẢN VẼ (DRAWING LIST)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số bản vẽ: {entries.Count}", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2),
+                CellStr("SỐ HIỆU BẢN VẼ", 2),
+                CellStr("TÊN BẢN VẼ", 2),
+                CellStr("TỶ LỆ", 2),
+                CellStr("REV", 2),
+                CellStr("FILE NGUỒN (.DWG)", 2)
+            });
+
+            int idx = 1;
+            foreach (var e in entries)
+            {
+                AppendRow(sb, row++, new[]
+                {
+                    CellNum(idx++, 3),
+                    CellStr(e.DrawingNo, 3),
+                    CellStr(e.DrawingTitle, 3),
+                    CellStr(e.Scale, 3),
+                    CellStr(e.Revision, 3),
+                    CellStr(e.SourceFile, 3)
+                });
+            }
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("", 4),
+                CellStr("TỔNG CỘNG", 4),
+                CellStr($"{entries.Count} bản vẽ", 4),
+                CellStr("", 4),
+                CellStr("", 4),
+                CellStr("", 4)
+            });
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("DANH MUC BAN VE", sb.ToString()) });
+            return filePath;
+        }
+
+        public static string ExportPipeSizingWorkbook(
+            UI.PipeSizingSummary summary,
+            CompanyBoqConfig config,
+            string filePath)
+        {
+            if (File.Exists(filePath)) File.Delete(filePath);
+            string companyName = string.IsNullOrWhiteSpace(config?.CompanyName)
+                ? "POLARIS CONSULTANTS — MEP/ELV"
+                : config.CompanyName;
+
+            var sb = new StringBuilder();
+            AppendSheetStart(sb, new[] { 6.0, 32.0, 14.0, 18.0, 28.0 });
+            int row = 1;
+            AppendRow(sb, row++, new[] { CellStr($"{companyName} — BẢNG TÍNH ỐNG CẤP THOÁT NƯỚC (PIPE SIZER)", 1) });
+            AppendRow(sb, row++, new[] { CellStr($"Bản vẽ: {summary.DrawingName} | Công trình: {summary.BuildingType} | Ngày: {DateTime.Now:dd/MM/yyyy HH:mm}", 0) });
+            row++;
+
+            AppendRow(sb, row++, new[]
+            {
+                CellStr("STT", 2), CellStr("Hạng mục / Thiết bị vệ sinh", 2), CellStr("Số lượng", 2),
+                CellStr("Đương lượng / Giá trị", 2), CellStr("Ghi chú", 2)
+            });
+
+            AppendRow(sb, row++, new[] { CellNum(1, 3), CellStr("Bồn cầu (WC)", 3), CellNum(summary.WcCount, 3), CellNum(0.5, 3), CellStr("Nhánh thoát tối thiểu D110", 3) });
+            AppendRow(sb, row++, new[] { CellNum(2, 3), CellStr("Chậu rửa mặt (Lavabo)", 3), CellNum(summary.LavaboCount, 3), CellNum(0.33, 3), CellStr("Nhánh thoát tối thiểu D60", 3) });
+            AppendRow(sb, row++, new[] { CellNum(3, 3), CellStr("Bồn tiểu nam (Urinal)", 3), CellNum(summary.UrinalCount, 3), CellNum(0.5, 3), CellStr("Nhánh thoát tối thiểu D60", 3) });
+            AppendRow(sb, row++, new[] { CellNum(4, 3), CellStr("Vòi sen tắm (Shower)", 3), CellNum(summary.ShowerCount, 3), CellNum(0.7, 3), CellStr("Cấp PPR D20/D25", 3) });
+            AppendRow(sb, row++, new[] { CellNum(5, 3), CellStr("Chậu rửa bếp (Sink)", 3), CellNum(summary.SinkCount, 3), CellNum(0.7, 3), CellStr("Có bẫy mỡ / D60", 3) });
+            AppendRow(sb, row++, new[] { CellNum(6, 3), CellStr("Phễu thu sàn (Floor Drain)", 3), CellNum(summary.FloorDrainCount, 3), CellNum(0.1, 3), CellStr("Thoát uPVC D60", 3) });
+            row++;
+
+            AppendRow(sb, row++, new[] { CellStr("", 4), CellStr("TỔNG ĐƯƠNG LƯỢNG CẤP N", 4), CellStr("", 4), CellNum(summary.TotalSupplyUnits, 4), CellStr($"Hệ số α = {summary.Alpha:0.0}", 4) });
+            AppendRow(sb, row++, new[] { CellStr("", 4), CellStr("LƯU LƯỢNG CẤP TÍNH TOÁN (l/s)", 4), CellStr("", 4), CellNum(summary.SupplyFlowLs, 4), CellStr($"{summary.SupplyFlowM3h:0.00} m³/h (TCVN 4513)", 4) });
+            AppendRow(sb, row++, new[] { CellStr("", 4), CellStr("ỐNG CẤP NƯỚC ĐỀ XUẤT", 4), CellStr("", 4), CellStr(summary.SupplyPprPipe, 4), CellStr($"Vận tốc v = {summary.SupplyVelocityMs:0.00} m/s", 4) });
+            AppendRow(sb, row++, new[] { CellStr("", 4), CellStr("LƯU LƯỢNG THOÁT TÍNH TOÁN (l/s)", 4), CellStr("", 4), CellNum(summary.DrainageFlowLs, 4), CellStr("TCVN 4474:1987", 4) });
+            AppendRow(sb, row++, new[] { CellStr("", 4), CellStr("ỐNG THOÁT NƯỚC ĐỀ XUẤT", 4), CellStr("", 4), CellStr(summary.DrainageUpvcPipe, 4), CellStr("Độ dốc tiêu chuẩn", 4) });
+
+            AppendSheetEnd(sb);
+            WriteWorkbookZip(filePath, new List<(string, string)> { ("TINH ONG CAP THOAT", sb.ToString()) });
+            return filePath;
+        }
+
         public static string ExportLoadScheduleWorkbook(LoadScheduleReport report, CompanyBoqConfig config, string filePath)
         {
             if (File.Exists(filePath)) File.Delete(filePath);

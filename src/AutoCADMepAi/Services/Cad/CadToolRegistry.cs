@@ -368,6 +368,46 @@ namespace AutoCADMepAi.Services.Cad
                             }
                         }
                     }
+                },
+                new ToolDefinition
+                {
+                    Name = "calculate_hvac_duct_size",
+                    Description = "Tính kích thước ống gió HVAC (chữ nhật hoặc tròn), vận tốc thực tế, đường kính tương đương và tổn thất ma sát (Pa/m) theo lưu lượng CMH và vận tốc m/s.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["airflow_cmh"] = new JObject { ["type"] = "number", ["description"] = "Lưu lượng gió (CMH / m³/h)." },
+                            ["velocity_ms"] = new JObject { ["type"] = "number", ["description"] = "Vận tốc thiết kế (m/s), mặc định 6.0." },
+                            ["is_round"] = new JObject { ["type"] = "boolean", ["description"] = "True cho ống tròn, False cho ống chữ nhật." },
+                            ["fixed_height_mm"] = new JObject { ["type"] = "integer", ["description"] = "Chiều cao ống cố định (mm), 0 để tự chọn tối ưu." }
+                        },
+                        ["required"] = new JArray("airflow_cmh")
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "extract_drawing_list",
+                    Description = "Quét khung tên trong bản vẽ hiện tại để tạo Danh mục Bản vẽ (Drawing List), xuất file Excel (.xlsx) và vẽ Bảng Mục lục trên CAD.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject
+                        {
+                            ["draw_table_on_cad"] = new JObject { ["type"] = "boolean", ["description"] = "True để vẽ luôn Bảng Danh mục trên ModelSpace." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "fix_vietnamese_fonts",
+                    Description = "Chuyển mã lỗi font tiếng Việt 1-click (TCVN3 .VnArial/.VnTime & VNI → Unicode) cho toàn bộ DBText, MText và Attribute trên bản vẽ.",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JObject()
+                    }
                 }
             };
         }
@@ -681,6 +721,33 @@ namespace AutoCADMepAi.Services.Cad
                     {
                         var query = args["query"]?.ToString() ?? "";
                         return JsonConvert.SerializeObject(TcvnKnowledgeService.Lookup(query));
+                    }
+
+                    case "calculate_hvac_duct_size":
+                    {
+                        double q = args["airflow_cmh"]?.Value<double>() ?? 2500;
+                        double v = args["velocity_ms"]?.Value<double>() ?? 6.0;
+                        bool isRound = args["is_round"]?.Value<bool>() ?? false;
+                        int fixedH = args["fixed_height_mm"]?.Value<int>() ?? 0;
+                        return JsonConvert.SerializeObject(HvacDuctService.Calculate(q, v, isRound, fixedH));
+                    }
+
+                    case "extract_drawing_list":
+                    {
+                        bool drawOnCad = args["draw_table_on_cad"]?.Value<bool>() ?? true;
+                        var res = await _dispatcher.RunOnMainThreadAsync(doc =>
+                            DrawingListService.ScanCurrentDrawingAndExport(doc, drawOnCad));
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(res.ExportedExcelPath))
+                        {
+                            artifactCollector.ExportedExcelPath = res.ExportedExcelPath;
+                        }
+                        return JsonConvert.SerializeObject(res);
+                    }
+
+                    case "fix_vietnamese_fonts":
+                    {
+                        var res = await _dispatcher.RunOnMainThreadAsync(FontConverterService.ConvertDrawingToUnicode);
+                        return JsonConvert.SerializeObject(res);
                     }
 
                     case "draw_mep_schematic":

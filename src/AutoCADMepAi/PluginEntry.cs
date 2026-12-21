@@ -24,7 +24,7 @@ namespace AutoCADMepAi
             UpdateService.CleanupOldVersionFolders();
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.4] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.5] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -251,6 +251,47 @@ namespace AutoCADMepAi
             var panel = EnsurePanelOpen();
             panel.TriggerPrompt(
                 "Hãy đọc tổng quan bản vẽ hiện tại và vẽ sơ đồ nguyên lý hệ thống MEP/ELV phù hợp (hoặc nếu bản vẽ đang trống thì vẽ sơ đồ nguyên lý mẫu hệ CCTV gồm 1 NVR 16 kênh, 2 Switch PoE 8 port, 12 Camera IP dùng cáp Cat6).");
+        }
+
+        [CommandMethod("MEPAI_SPRINKLER", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunSprinklerArrayCommand()
+        {
+            SprinklerArrayService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_DUCT", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunDuctSizerCommand()
+        {
+            var win = new DuctSizerWindow();
+            if (win.ShowDialog() == true && win.DrawRequested && win.LastResult != null)
+            {
+                HvacDuctService.DrawDoubleLineDuctInteractive(Application.DocumentManager.MdiActiveDocument, win.LastResult);
+            }
+        }
+
+        [CommandMethod("MEPAI_PIPE", CommandFlags.Modal)]
+        public static void RunPipeSizerCommand()
+        {
+            var win = new PipeSizerWindow();
+            win.ShowDialog();
+        }
+
+        [CommandMethod("MEPAI_DWGLIST", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunDrawingListCommand()
+        {
+            DrawingListService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_FIXFONT", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunFixFontCommand()
+        {
+            FontConverterService.ConvertDrawingToUnicode(Application.DocumentManager.MdiActiveDocument);
+        }
+
+        [CommandMethod("MEPAI_MLEADER", CommandFlags.Modal | CommandFlags.Redraw)]
+        public static void RunAutoMLeaderCommand()
+        {
+            AutoMLeaderService.RunInteractive(Application.DocumentManager.MdiActiveDocument);
         }
     }
 }

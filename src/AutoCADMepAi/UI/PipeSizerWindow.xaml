@@ -1,0 +1,95 @@
+<Window x:Class="AutoCADMepAi.UI.PipeSizerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PolaMEP — Tính ống Cấp thoát nước (Pipe Sizer)"
+        Width="480" Height="540"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#1E1E22" Foreground="#F0F0F5" FontFamily="Segoe UI" FontSize="13">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HeaderTitle" Text="Tính đường kính Ống Cấp PPR &amp; Thoát uPVC (TCVN 4513 / 4474)"
+                   FontSize="14.5" FontWeight="Bold" Foreground="#93C5FD" Margin="0,0,0,8"/>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock x:Name="BuildingLabel" Text="Loại công trình (Hệ số đồng thời α theo TCVN 4513):" FontSize="12" Foreground="#CBD5E1"/>
+            <ComboBox x:Name="BuildingCombo" Margin="0,4,0,0" SelectionChanged="Inputs_Changed">
+                <ComboBoxItem Content="Chung cư / Nhà ở (α = 1.5)" Tag="1.5" IsSelected="True"/>
+                <ComboBoxItem Content="Văn phòng / Hành chính (α = 2.0)" Tag="2.0"/>
+                <ComboBoxItem Content="Khách sạn / Bệnh viện (α = 2.5)" Tag="2.5"/>
+                <ComboBoxItem Content="Trường học / Công cộng (α = 3.0)" Tag="3.0"/>
+            </ComboBox>
+        </StackPanel>
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Bồn cầu (WC):" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="WcBox" Text="4" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Chậu Lavabo:" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="LavaboBox" Text="4" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Tiểu nam (Urinal):" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="UrinalBox" Text="2" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Sen tắm (Shower):" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="ShowerBox" Text="2" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Chậu rửa bếp:" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="SinkBox" Text="1" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Phễu thu sàn:" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="DrainBox" Text="4" Margin="0,3,0,0" Padding="6,4" Background="#26262C" Foreground="White" BorderBrush="#42424D" TextChanged="Inputs_Changed"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="4" Background="#172554" BorderBrush="#63B3ED" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock x:Name="AutoScanNote" Text="" FontSize="11.5" Foreground="#93C5FD" Margin="0,0,0,6"/>
+                <TextBlock x:Name="ResultTitle" Text="KẾT QUẢ TÍNH ỐNG CẤP &amp; THOÁT NƯỚC" FontWeight="Bold" Foreground="#BFDBFE" Margin="0,0,0,6"/>
+                <TextBlock x:Name="SupplyBigText" Text="" FontSize="15" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,4"/>
+                <TextBlock x:Name="DrainBigText" Text="" FontSize="15" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,8"/>
+                <TextBlock x:Name="ResultDetailText" Text="" Foreground="#E2E8F0" FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CopyBtn" Content="Copy kết quả" Padding="10,6" Margin="0,0,8,0"
+                    Background="#2A2F3A" Foreground="White" BorderBrush="#475569" Click="Copy_Click"/>
+            <Button x:Name="ExportBtn" Content="Xuất Excel (.xlsx)" Padding="12,6" Margin="0,0,8,0"
+                    Background="#1D4ED8" Foreground="White" FontWeight="SemiBold" BorderBrush="#63B3ED" Click="Export_Click"/>
+            <Button x:Name="CloseBtn" Content="Đóng" Width="76" Padding="8,6"
+                    Background="#2D2D34" Foreground="White" BorderBrush="#42424D" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
