@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.6.1",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.6.1/AutoCADMepAi-v3.6.1.zip",
-    "sha256":  "a7bd4ef86498a0a31238127eb4ecff654e6d88b45966b91c8615b05368da39cf",
-    "releaseNotes":  "v3.6.1: Fix triet de loi crash AutoCAD (Send Report) khi bam Always Load tren AutoCAD 2021/2022 va may cong ty (bien dich chuan SDK R24.0 tuong thich tien 2021-2024, tu go khoa Zone.Identifier, nap an toan tren Idle)."
+    "version":  "3.7.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.0/AutoCADMepAi-v3.7.0.zip",
+    "sha256":  "5deb8e4cb9a99632f29a2a72924e4c444dbfee6a66ae1d4fe31a4324f108e4b0",
+    "releaseNotes":  "v3.7.0: 7 tinh nang moi chuyen sau — Mang cap 40% (ve 2 net), Tinh Sut ap/Ngan mach (do truc tiep CAD), Ve Truc dung Auto Riser, Duc lo mo Auto Sleeve + Excel, Kiem tra Xung dot 2D MEP Clash, Du toan Khai toan 1-click (.xlsx) \u0026 Tham duyet PCCC (QCVN 06 / TCVN 5738 \u0026 7336)."
 }
