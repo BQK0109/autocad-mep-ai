@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.7.3",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.3/AutoCADMepAi-v3.7.3.zip",
-    "sha256":  "5403fb131bada8c84863f3917f5688e05dd886e8591c36714608cec2348325f0",
-    "releaseNotes":  "v3.7.3: Fix loi eNotApplicable (DBText AlignmentPoint) khi ve Mang cap 40% (MEPAI_TRAY) va ve So do Truc dung Riser (MEPAI_RISER)."
+    "version":  "3.7.4",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.4/AutoCADMepAi-v3.7.4.zip",
+    "sha256":  "f8ef3542d08f165804cc22e765434f748f7a38af91e8872e806226d9bcd02304",
+    "releaseNotes":  "v3.7.4: Fix loi Math.Round trong lenh Du toan Khai toan 1-click (MEPAI_COST)."
 }
