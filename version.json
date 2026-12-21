@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "2.4.0",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v2.4.0/AutoCADMepAi-v2.4.0.zip",
-    "sha256":  "9b35490f69d9b28a59c7f585914bc2014ec9fb0e4c9d8929c266a10d4b7d7115",
-    "releaseNotes":  "Thêm 2 tính năng mới: Tự động nối dây thiết bị (MEPAI_WIRE - kiểu Cong/Vuông góc/Thẳng, tìm đường ngắn nhất) và Kiểm tra vùng phủ/điểm mù (MEPAI_COVERAGE - Báo cháy 5.5m, Wi-Fi 12m, hình quạt góc nhìn Camera 90°/15m)."
+    "version":  "3.0.0",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.0.0/AutoCADMepAi-v3.0.0.zip",
+    "sha256":  "d84b5c31b8da648cb793a98cf52781e97106766a2556b2fbe7b8883ec8341b3e",
+    "releaseNotes":  "PolaMEP Tool v3.0.0 - Nâng cấp lớn 5 tính năng: So sánh 2 bản vẽ (CAD Diff Rev1/Rev2 + Excel chênh lệch), In PDF hàng loạt tự động (Batch Plot), Dọn \u0026 Chuẩn hóa Layer 1-click (Overkill + Mapping), Tự lập Bảng phụ tải Tủ điện (Load Schedule .xlsx) và Tính cấu hình hệ ELV (NVR 30 ngày, Switch PoE, Amply PA, UPS .xlsx)."
 }
