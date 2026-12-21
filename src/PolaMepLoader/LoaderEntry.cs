@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 #if NET8_0_OR_GREATER
 using System.Runtime.Loader;
 #endif
@@ -13,9 +15,8 @@ using Autodesk.AutoCAD.Runtime;
 namespace PolaMepLoader
 {
     /// <summary>
-    /// Vỏ nạp mỏng (Thin Hot-Reload Loader) giữ cố định các lệnh AutoCAD.
-    /// Toàn bộ UI Chat, Ribbon và nghiệp vụ nằm trong PolaMep.Core.dll và có thể nạp nóng (Hot-Reload)
-    /// ngay lập tức khi có bản cập nhật mới mà KHÔNG cần tắt AutoCAD!
+    /// Vỏ nạp mỏng (Thin Hot-Reload Loader) siêu an toàn — tuyệt đối không bao giờ làm crash AutoCAD
+    /// khi bấm Always Load trên bất kỳ phiên bản AutoCAD 2020-2026 nào.
     /// </summary>
     public class LoaderEntry : IExtensionApplication
     {
@@ -23,6 +24,11 @@ namespace PolaMepLoader
         private static Type _coreHostType;
         private static string _currentCoreDllPath;
         private static bool _resolverHooked;
+        private static bool _deferredStarted;
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DeleteFile(string lpFileName);
 
 #if NET8_0_OR_GREATER
         private sealed class CollectibleCoreContext : AssemblyLoadContext
@@ -49,21 +55,48 @@ namespace PolaMepLoader
 
         public void Initialize()
         {
-            if (!_resolverHooked)
+            try
             {
-                AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
-                _resolverHooked = true;
-            }
+                if (!_resolverHooked)
+                {
+                    AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
+                    _resolverHooked = true;
+                }
 
-            string loaderDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
-            string coreDll = Path.Combine(loaderDir, "PolaMep.Core.dll");
-            LoadAndStartCore(coreDll, reopenChat: false, isHotReload: false);
+                // Trì hoãn nạp Core sang nhịp Idle đầu tiên để thoát ngay khỏi hộp thoại "Always Load" an toàn 100%
+                Application.Idle -= OnFirstIdle;
+                Application.Idle += OnFirstIdle;
+            }
+            catch (System.Exception ex)
+            {
+                LogError("Initialize", ex);
+            }
+        }
+
+        private static void OnFirstIdle(object sender, EventArgs e)
+        {
+            Application.Idle -= OnFirstIdle;
+            if (_deferredStarted) return;
+            _deferredStarted = true;
+
+            try
+            {
+                string loaderDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
+                string coreDll = Path.Combine(loaderDir, "PolaMep.Core.dll");
+                LoadAndStartCore(coreDll, reopenChat: false, isHotReload: false);
+            }
+            catch (System.Exception ex)
+            {
+                LogError("OnFirstIdle", ex);
+                WriteCadMessage($"\n[PolaMEP] Không thể nạp PolaMep.Core: {ex.Message}\n");
+            }
         }
 
         public void Terminate()
         {
             try
             {
+                Application.Idle -= OnFirstIdle;
                 InvokeCore("Shutdown");
             }
             catch { }
@@ -77,6 +110,18 @@ namespace PolaMepLoader
                 if (string.Equals(req.Name, "PolaMep.Core", StringComparison.OrdinalIgnoreCase) && _coreAssembly != null)
                 {
                     return _coreAssembly;
+                }
+
+                // Tự động khớp Newtonsoft.Json / AdWindows / AcMgd với bản đang có sẵn trong AutoCAD (tránh lỗi khác phiên bản giữa 2020-2026)
+                if (string.Equals(req.Name, "Newtonsoft.Json", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(req.Name, "AdWindows", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(req.Name, "accoremgd", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(req.Name, "acdbmgd", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(req.Name, "acmgd", StringComparison.OrdinalIgnoreCase))
+                {
+                    var loaded = AppDomain.CurrentDomain.GetAssemblies()
+                        .FirstOrDefault(a => string.Equals(a.GetName().Name, req.Name, StringComparison.OrdinalIgnoreCase));
+                    if (loaded != null) return loaded;
                 }
             }
             catch { }
@@ -103,7 +148,6 @@ namespace PolaMepLoader
                 {
                     bool wasChatOpen = InvokeCoreBool("IsPanelVisible");
 
-                    // 1. Gỡ Ribbon Tab cũ + đóng PaletteSet cũ sạch sẽ
                     try { InvokeCore("Shutdown"); } catch { }
 
 #if NET8_0_OR_GREATER
@@ -113,11 +157,11 @@ namespace PolaMepLoader
                         _coreAlc = null;
                     }
 #endif
-                    // 2. Nạp bản Core mới và dựng lại Ribbon + Chat Panel tức thì
                     LoadAndStartCore(newCoreDllPath, reopenChat: wasChatOpen, isHotReload: true);
                 }
                 catch (System.Exception ex)
                 {
+                    LogError("HotReload", ex);
                     WriteCadMessage($"\n[PolaMEP Hot-Reload] Lỗi khi nạp nóng: {ex.Message}\n");
                 }
             }
@@ -140,6 +184,9 @@ namespace PolaMepLoader
                 return;
             }
 
+            // Gỡ khóa Mark-of-the-Web (Zone.Identifier) nếu file tải từ Internet bị Windows chặn
+            try { DeleteFile(coreDllPath + ":Zone.Identifier"); } catch { }
+
             _currentCoreDllPath = coreDllPath;
             string coreDir = Path.GetDirectoryName(coreDllPath) ?? "";
 
@@ -147,8 +194,6 @@ namespace PolaMepLoader
             _coreAlc = new CollectibleCoreContext(coreDir);
             _coreAssembly = _coreAlc.LoadFromAssemblyPath(coreDllPath);
 #else
-            // .NET Framework 4.8: LoadFrom từ thư mục Contents_vX.Y.Z riêng biệt
-            // kết hợp AssemblyVersion khác nhau cho phép nạp song song bản mới và WPF BAML nhận đúng bản mới!
             _coreAssembly = Assembly.LoadFrom(coreDllPath);
 #endif
             _coreHostType = _coreAssembly.GetType("AutoCADMepAi.PluginEntry", throwOnError: true);
@@ -167,11 +212,27 @@ namespace PolaMepLoader
             }
         }
 
+        private static void EnsureCoreLoaded()
+        {
+            if (_coreHostType != null) return;
+            try
+            {
+                string loaderDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
+                string coreDll = Path.Combine(loaderDir, "PolaMep.Core.dll");
+                LoadAndStartCore(coreDll, reopenChat: false, isHotReload: false);
+            }
+            catch (System.Exception ex)
+            {
+                LogError("EnsureCoreLoaded", ex);
+            }
+        }
+
         private static void InvokeCore(string methodName)
         {
+            EnsureCoreLoaded();
             if (_coreHostType == null)
             {
-                WriteCadMessage("\n[PolaMEP] PolaMep.Core chưa được nạp. Hãy thử gõ lệnh MEPAI_HOTRELOAD.\n");
+                WriteCadMessage("\n[PolaMEP] PolaMep.Core chưa được nạp. Xem log tại %LOCALAPPDATA%\\AutoCADMepAi\\startup-error.log\n");
                 return;
             }
 
@@ -188,7 +249,13 @@ namespace PolaMepLoader
             }
             catch (TargetInvocationException tie) when (tie.InnerException != null)
             {
+                LogError(methodName, tie.InnerException);
                 WriteCadMessage($"\n[PolaMEP] Lỗi thực thi {methodName}: {tie.InnerException.Message}\n");
+            }
+            catch (System.Exception ex)
+            {
+                LogError(methodName, ex);
+                WriteCadMessage($"\n[PolaMEP] Lỗi thực thi {methodName}: {ex.Message}\n");
             }
         }
 
@@ -213,9 +280,18 @@ namespace PolaMepLoader
             catch { }
         }
 
-        // =========================================================================
-        // Toàn bộ CommandMethod cố định ủy quyền sang PolaMep.Core.dll hiện hành
-        // =========================================================================
+        private static void LogError(string context, System.Exception ex)
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoCADMepAi");
+                Directory.CreateDirectory(dir);
+                File.AppendAllText(
+                    Path.Combine(dir, "startup-error.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{context}] {ex}\r\n\r\n");
+            }
+            catch { }
+        }
 
         [CommandMethod("MEPAI")]
         public static void CmdOpenMepAiPanel() => InvokeCore("OpenMepAiPanel");

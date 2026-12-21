@@ -13,7 +13,7 @@
     <RootNamespace>AutoCADMepAi</RootNamespace>
     <AutoCAD2023Path Condition="'$(AutoCAD2023Path)' == ''">C:\Program Files\Autodesk\AutoCAD 2023</AutoCAD2023Path>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>3.6.0</Version>
+    <Version>3.6.1</Version>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <EnableDynamicLoading Condition="'$(AcadSeries)' == 'R25'">true</EnableDynamicLoading>
   </PropertyGroup>
@@ -25,28 +25,10 @@
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
 
-  <!-- AutoCAD 2021-2024 (R24.0 - R24.3): dùng trực tiếp DLL AutoCAD 2023 cục bộ -->
+  <!-- AutoCAD 2021-2024 (R24.0 - R24.3): dùng NuGet AutoCAD.NET 24.0.0 (bản gốc 2021 -> tương thích tiến 2021, 2022, 2023, 2024!) -->
   <ItemGroup Condition="'$(AcadSeries)' == 'R24'">
-    <Reference Include="accoremgd">
-      <HintPath>$(AutoCAD2023Path)\accoremgd.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="acdbmgd">
-      <HintPath>$(AutoCAD2023Path)\acdbmgd.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="acmgd">
-      <HintPath>$(AutoCAD2023Path)\acmgd.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="AdWindows">
-      <HintPath>$(AutoCAD2023Path)\AdWindows.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>$(AutoCAD2023Path)\Newtonsoft.Json.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
+    <PackageReference Include="AutoCAD.NET" Version="24.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Newtonsoft.Json" Version="11.0.2" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <!-- AutoCAD 2020 (R23.1): NuGet chính thức AutoCAD.NET 23.1.0 -->

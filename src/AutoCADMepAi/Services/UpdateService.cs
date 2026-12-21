@@ -38,7 +38,7 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.6.0";
+        public const string CurrentVersion = "3.6.1";
 
         /// <summary>
         /// Callback do PolaMepLoader đăng ký để nạp nóng PolaMep.Core.dll mới ngay lập tức không cần tắt AutoCAD.
@@ -310,12 +310,18 @@ namespace AutoCADMepAi.Services
             }
         }
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        private static extern bool DeleteFile(string lpFileName);
+
         private static void CopyDirectory(string sourceDir, string targetDir)
         {
             Directory.CreateDirectory(targetDir);
             foreach (var file in Directory.GetFiles(sourceDir))
             {
-                File.Copy(file, Path.Combine(targetDir, Path.GetFileName(file)), true);
+                string dest = Path.Combine(targetDir, Path.GetFileName(file));
+                File.Copy(file, dest, true);
+                try { DeleteFile(dest + ":Zone.Identifier"); } catch { }
             }
             foreach (var dir in Directory.GetDirectories(sourceDir))
             {
