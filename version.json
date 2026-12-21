@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "3.7.1",
-    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.1/AutoCADMepAi-v3.7.1.zip",
-    "sha256":  "c845839ec7185287ea7404cf8e17ec2074ea34a4202f04d65bca1af91447931e",
-    "releaseNotes":  "v3.7.1: Fix triet de loi Hot-Reload van giu ban cu tren AutoCAD 2020-2024 (.NET 4.8) bang co che Assembly.Load(byte[]) nap thang DLL moi vao RAM!"
+    "version":  "3.7.2",
+    "downloadUrl":  "https://github.com/BQK0109/autocad-mep-ai/releases/download/v3.7.2/AutoCADMepAi-v3.7.2.zip",
+    "sha256":  "ecd56b31851608bebe930e1733b0f8816fdc29b08a1e12ef73d76bba880d8189",
+    "releaseNotes":  "v3.7.2: Fix loi CleanupOldVersionFolders xoa nham thu muc Contents_v moi sau khi Hot-Reload."
 }
