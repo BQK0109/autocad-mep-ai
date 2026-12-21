@@ -1,13 +1,14 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml;
 using Newtonsoft.Json;
 
 namespace AutoCADMepAi.Services
@@ -37,7 +38,7 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.3.1";
+        public const string CurrentVersion = "3.4.0";
 
         private static readonly HttpClient Http;
 
@@ -50,6 +51,40 @@ namespace AutoCADMepAi.Services
             Http.DefaultRequestHeaders.UserAgent.ParseAdd($"AutoCADMepAi/{CurrentVersion}");
         }
 
+        private static string GetBundleRootDir()
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Autodesk",
+                "ApplicationPlugins",
+                "AutoCADMepAi.bundle");
+        }
+
+        /// <summary>
+        /// Dọn sạch các thư mục Contents_v* cũ không còn được sử dụng sau khi khởi động bản mới.
+        /// </summary>
+        public static void CleanupOldVersionFolders()
+        {
+            try
+            {
+                var bundleRoot = GetBundleRootDir();
+                if (!Directory.Exists(bundleRoot)) return;
+
+                var currentAsmPath = Path.GetFullPath(Assembly.GetExecutingAssembly().Location);
+                foreach (var dir in Directory.GetDirectories(bundleRoot, "Contents*"))
+                {
+                    var fullDir = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    if (currentAsmPath.StartsWith(fullDir, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue; // Đang chạy từ thư mục này, giữ lại
+                    }
+
+                    try { Directory.Delete(dir, true); } catch { }
+                }
+            }
+            catch { }
+        }
+
         public static async Task<UpdateCheckResult> CheckForUpdateAsync(string manifestUrl, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(manifestUrl))
@@ -58,7 +93,9 @@ namespace AutoCADMepAi.Services
                 {
                     HasUpdate = false,
                     CurrentVersion = CurrentVersion,
-                    Message = "Chưa cấu hình URL file version.json trong phần Cài đặt."
+                    Message = LocalizationService.T(
+                        "Chưa cấu hình URL file version.json trong phần Cài đặt.",
+                        "Update URL (version.json) is not configured in Settings.")
                 };
             }
 
@@ -78,7 +115,6 @@ namespace AutoCADMepAi.Services
             }
             else if (File.Exists(trimmed))
             {
-                // Hỗ trợ thêm cả đường dẫn mạng LAN (\\Server\Share\version.json) nếu cần
                 json = File.ReadAllText(trimmed, Encoding.UTF8);
             }
             else
@@ -105,11 +141,20 @@ namespace AutoCADMepAi.Services
                 CurrentVersion = CurrentVersion,
                 Manifest = manifest,
                 Message = hasUpdate
-                    ? $"Đã có bản mới v{manifest.Version} (hiện tại v{CurrentVersion})."
-                    : $"Bạn đang dùng phiên bản mới nhất (v{CurrentVersion})."
+                    ? LocalizationService.T(
+                        $"Đã có bản mới v{manifest.Version} (hiện tại v{CurrentVersion}).",
+                        $"New version v{manifest.Version} available (current v{CurrentVersion}).")
+                    : LocalizationService.T(
+                        $"Bạn đang dùng phiên bản mới nhất (v{CurrentVersion}).",
+                        $"You are on the latest version (v{CurrentVersion}).")
             };
         }
 
+        /// <summary>
+        /// Cập nhật ngầm không cần đóng AutoCAD:
+        /// Giải nén vào thư mục phiên bản mới Contents_vX.Y.Z và cập nhật PackageContents.xml.
+        /// Không mở cửa sổ CMD, không bị khóa file DLL đang chạy!
+        /// </summary>
         public static async Task<string> DownloadAndLaunchUpdaterAsync(
             UpdateManifest manifest,
             Action<string> onProgress,
@@ -127,122 +172,132 @@ namespace AutoCADMepAi.Services
 
             if (Directory.Exists(stagingRoot))
             {
-                Directory.Delete(stagingRoot, true);
+                try { Directory.Delete(stagingRoot, true); } catch { }
             }
             Directory.CreateDirectory(stagingRoot);
 
             var zipPath = Path.Combine(stagingRoot, "update.zip");
             var extractDir = Path.Combine(stagingRoot, "extracted");
 
-            onProgress?.Invoke($"Đang tải bản cập nhật v{manifest.Version}...");
-
-            var url = manifest.DownloadUrl.Trim();
-            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                using (var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+                onProgress?.Invoke(LocalizationService.T(
+                    $"Đang tải ngầm bản cập nhật v{manifest.Version}...",
+                    $"Downloading v{manifest.Version} in background..."));
+
+                var url = manifest.DownloadUrl.Trim();
+                if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
-                    resp.EnsureSuccessStatusCode();
-                    using (var srcStream = await resp.Content.ReadAsStreamAsync())
-                    using (var dstStream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                    using (var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
                     {
-                        await srcStream.CopyToAsync(dstStream, 81920, ct);
+                        resp.EnsureSuccessStatusCode();
+                        using (var srcStream = await resp.Content.ReadAsStreamAsync())
+                        using (var dstStream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                        {
+                            await srcStream.CopyToAsync(dstStream, 81920, ct);
+                        }
                     }
                 }
-            }
-            else if (File.Exists(url))
-            {
-                File.Copy(url, zipPath, true);
-            }
-            else
-            {
-                throw new FileNotFoundException($"Không tìm thấy gói cập nhật tại: {url}");
-            }
-
-            // Kiểm tra SHA-256 nếu manifest có cung cấp
-            if (!string.IsNullOrWhiteSpace(manifest.Sha256))
-            {
-                onProgress?.Invoke("Đang kiểm tra tính toàn vẹn SHA-256...");
-                var actualHash = ComputeSha256(zipPath);
-                if (!string.Equals(actualHash, manifest.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                else if (File.Exists(url))
                 {
-                    throw new Exception("Mã kiểm tra SHA-256 không khớp! File tải về có thể bị lỗi, đã hủy cập nhật.");
-                }
-            }
-
-            onProgress?.Invoke("Đang giải nén gói cập nhật...");
-            ZipFile.ExtractToDirectory(zipPath, extractDir);
-
-            // Tìm thư mục AutoCADMepAi.bundle bên trong gói giải nén
-            string sourceBundleDir = Path.Combine(extractDir, "AutoCADMepAi.bundle");
-            if (!Directory.Exists(sourceBundleDir))
-            {
-                // Trường hợp nén trực tiếp bên trong bundle (có PackageContents.xml ở gốc)
-                if (File.Exists(Path.Combine(extractDir, "PackageContents.xml")))
-                {
-                    sourceBundleDir = extractDir;
+                    File.Copy(url, zipPath, true);
                 }
                 else
                 {
-                    throw new Exception("Gói .zip không chứa thư mục AutoCADMepAi.bundle hoặc PackageContents.xml hợp lệ.");
+                    throw new FileNotFoundException($"Không tìm thấy gói cập nhật tại: {url}");
                 }
+
+                if (!string.IsNullOrWhiteSpace(manifest.Sha256))
+                {
+                    onProgress?.Invoke(LocalizationService.T(
+                        "Đang kiểm tra tính toàn vẹn SHA-256...",
+                        "Verifying SHA-256 checksum..."));
+                    var actualHash = ComputeSha256(zipPath);
+                    if (!string.Equals(actualHash, manifest.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new Exception("Mã kiểm tra SHA-256 không khớp! File tải về bị lỗi, đã hủy cập nhật.");
+                    }
+                }
+
+                onProgress?.Invoke(LocalizationService.T(
+                    $"Đang cài ngầm bản v{manifest.Version}...",
+                    $"Installing v{manifest.Version} side-by-side..."));
+
+                ZipFile.ExtractToDirectory(zipPath, extractDir);
+
+                string sourceBundleDir = Path.Combine(extractDir, "AutoCADMepAi.bundle");
+                if (!Directory.Exists(sourceBundleDir))
+                {
+                    if (File.Exists(Path.Combine(extractDir, "PackageContents.xml")))
+                    {
+                        sourceBundleDir = extractDir;
+                    }
+                    else
+                    {
+                        throw new Exception("Gói .zip không chứa thư mục AutoCADMepAi.bundle hợp lệ.");
+                    }
+                }
+
+                string sourceContentsDir = Path.Combine(sourceBundleDir, "Contents");
+                string sourcePkgXmlPath = Path.Combine(sourceBundleDir, "PackageContents.xml");
+                if (!Directory.Exists(sourceContentsDir) || !File.Exists(sourcePkgXmlPath))
+                {
+                    throw new Exception("Gói cập nhật thiếu thư mục Contents hoặc PackageContents.xml.");
+                }
+
+                var targetBundleRoot = GetBundleRootDir();
+                Directory.CreateDirectory(targetBundleRoot);
+
+                // Tạo thư mục phiên bản mới (không bị Windows khóa dù AutoCAD đang chạy!)
+                string safeVer = manifest.Version.Trim().TrimStart('v', 'V').Replace(' ', '_');
+                string versionedFolderName = $"Contents_v{safeVer}";
+                string targetContentsDir = Path.Combine(targetBundleRoot, versionedFolderName);
+
+                if (Directory.Exists(targetContentsDir))
+                {
+                    try { Directory.Delete(targetContentsDir, true); }
+                    catch
+                    {
+                        versionedFolderName = $"Contents_v{safeVer}_{DateTime.Now:HHmmss}";
+                        targetContentsDir = Path.Combine(targetBundleRoot, versionedFolderName);
+                    }
+                }
+
+                CopyDirectory(sourceContentsDir, targetContentsDir);
+
+                // Cập nhật PackageContents.xml trỏ sang thư mục Contents_vX.Y.Z mới
+                string pkgXml = File.ReadAllText(sourcePkgXmlPath, Encoding.UTF8);
+                pkgXml = pkgXml.Replace("./Contents/", $"./{versionedFolderName}/");
+
+                // Xác thực XML hợp lệ trước khi ghi
+                var xmlDoc = new XmlDocument();
+                xmlDoc.LoadXml(pkgXml);
+
+                string targetPkgXmlPath = Path.Combine(targetBundleRoot, "PackageContents.xml");
+                File.WriteAllText(targetPkgXmlPath, pkgXml, new UTF8Encoding(false));
+
+                return LocalizationService.T(
+                    $"✓ Đã cài đặt xong PolaMEP Tool v{manifest.Version} ngay trong nền (không cần tắt CAD ngay)! Bạn cứ vẽ tiếp bình thường — lần sau mở lại AutoCAD sẽ tự động chạy bản v{manifest.Version}.",
+                    $"✓ PolaMEP Tool v{manifest.Version} installed seamlessly in the background! Keep working — AutoCAD will automatically load v{manifest.Version} the next time you restart.");
             }
-
-            var targetBundleDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Autodesk",
-                "ApplicationPlugins",
-                "AutoCADMepAi.bundle");
-
-            // Tạo script chờ AutoCAD đóng rồi chép đè an toàn
-            var scriptPath = Path.Combine(stagingRoot, "apply-update.bat");
-            var script = $@"@echo off
-chcp 65001 >nul
-title Cap nhat AutoCAD MEP/ELV AI len v{manifest.Version}
-echo ==========================================================
-echo   TU DONG CAP NHAT - AutoCAD MEP/ELV AI len v{manifest.Version}
-echo ==========================================================
-echo.
-echo Dang cho ban tat AutoCAD 2023 de tien hanh cap nhat...
-echo (Hay luu ban ve va dong AutoCAD lai)
-
-:WAIT_LOOP
-tasklist /FI ""IMAGENAME eq acad.exe"" 2>NUL | find /I /N ""acad.exe"">NUL
-if ""%ERRORLEVEL%""==""0"" (
-    timeout /t 2 /nobreak >nul
-    goto WAIT_LOOP
-)
-
-echo.
-echo AutoCAD da dong. Dang cap nhat plugin len v{manifest.Version}...
-timeout /t 1 /nobreak >nul
-
-if exist ""{targetBundleDir}"" (
-    rmdir /s /q ""{targetBundleDir}""
-)
-xcopy /e /i /y ""{sourceBundleDir}"" ""{targetBundleDir}"" >nul
-if errorlevel 1 (
-    echo [LOI] Khong the chep file cap nhat vao {targetBundleDir}
-    pause
-    exit /b 1
-)
-
-echo.
-echo [THANH CONG] Da cap nhat xong AutoCAD MEP/ELV AI v{manifest.Version}!
-echo Ban co the mo lai AutoCAD 2023 ngay bay gio.
-echo.
-pause
-";
-            File.WriteAllText(scriptPath, script, new UTF8Encoding(false));
-
-            Process.Start(new ProcessStartInfo
+            finally
             {
-                FileName = "cmd.exe",
-                Arguments = $"/c \"\"{scriptPath}\"\"",
-                UseShellExecute = true
-            });
+                try { if (Directory.Exists(stagingRoot)) Directory.Delete(stagingRoot, true); } catch { }
+            }
+        }
 
-            return $"Đã tải xong v{manifest.Version} và mở cửa sổ cập nhật. Hãy lưu bản vẽ và đóng AutoCAD để hoàn tất trong 2 giây!";
+        private static void CopyDirectory(string sourceDir, string targetDir)
+        {
+            Directory.CreateDirectory(targetDir);
+            foreach (var file in Directory.GetFiles(sourceDir))
+            {
+                File.Copy(file, Path.Combine(targetDir, Path.GetFileName(file)), true);
+            }
+            foreach (var dir in Directory.GetDirectories(sourceDir))
+            {
+                CopyDirectory(dir, Path.Combine(targetDir, Path.GetFileName(dir)));
+            }
         }
 
         private static string ComputeSha256(string filePath)

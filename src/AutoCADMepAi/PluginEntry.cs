@@ -21,9 +21,10 @@ namespace AutoCADMepAi
 
         public void Initialize()
         {
+            UpdateService.CleanupOldVersionFolders();
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.3] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.4] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
