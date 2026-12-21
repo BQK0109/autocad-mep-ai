@@ -23,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.2] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.3] Đã nạp tab 'MEP/ELV AI' (Polaris Consultants)! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -209,6 +209,16 @@ namespace AutoCADMepAi
         {
             var win = new FeedbackWindow();
             win.ShowDialog();
+        }
+
+        [CommandMethod("MEPAI_LANG")]
+        public static void ToggleLanguageCommand()
+        {
+            var next = LocalizationService.ToggleLanguage();
+            var doc = Application.DocumentManager.MdiActiveDocument;
+            doc?.Editor.WriteMessage(next == "en"
+                ? "\n[PolaMEP] Switched UI language to English.\n"
+                : "\n[PolaMEP] Đã chuyển ngôn ngữ giao diện sang Tiếng Việt.\n");
         }
 
         [CommandMethod("MEPAI_LEGEND")]

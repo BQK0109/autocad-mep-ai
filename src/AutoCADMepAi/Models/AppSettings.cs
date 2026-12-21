@@ -37,6 +37,11 @@ namespace AutoCADMepAi.Models
         /// </summary>
         public string TeamMappingUrl { get; set; } = "";
 
+        /// <summary>
+        /// Ngôn ngữ giao diện: "vi" (Tiếng Việt) hoặc "en" (English).
+        /// </summary>
+        public string Language { get; set; } = "vi";
+
         public string GetActiveApiKey()
         {
             switch (Provider)

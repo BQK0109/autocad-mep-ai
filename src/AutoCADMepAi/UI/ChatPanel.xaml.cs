@@ -2,11 +2,13 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AutoCADMepAi.Models;
 using AutoCADMepAi.Services;
 using AutoCADMepAi.Services.Cad;
@@ -32,20 +34,94 @@ namespace AutoCADMepAi.UI
             _agentService = new AiAgentService(toolRegistry);
 
             _settings = SettingsService.Load();
+            LoadBrandLogo();
             LoadSettingsToUi();
+            ApplyLocalization();
 
-            AddBubble("assistant",
-                $"### Xin chào! Trợ lý MEP/ELV AI v{UpdateService.CurrentVersion} đã sẵn sàng.\n" +
-                "- **Bóc BOQ chuẩn công ty (.xlsx):** Áp dụng Mapping Block công ty, xuất Excel 3 Sheet có công thức `SUM` & dự phòng `+10%`.\n" +
-                "- **Auto-Tagging:** Tự đánh số thiết bị (`CAM-01`, `SD-01`, `LAN-01`...) theo thứ tự trên → dưới, trái → phải.\n" +
-                "- **Auto-Legend:** Tự vẽ Bảng chú giải có chèn **Block ký hiệu thật** + tự Zoom.\n" +
-                "- **Auto-Update:** Tự động kiểm tra bản cập nhật mới qua Internet/GitHub Releases.");
+            LocalizationService.LanguageChanged += OnExternalLanguageChanged;
 
-            // Tự động kiểm tra cập nhật ở chế độ nền nếu đã cấu hình URL
+            AddBubble("assistant", LocalizationService.T(
+                $"### Xin chào! PolaMEP AI v{UpdateService.CurrentVersion} đã sẵn sàng.\n" +
+                "Gõ yêu cầu trực tiếp bằng tiếng Việt hoặc dùng các nút chức năng trên thanh Ribbon **MEP/ELV AI**.",
+                $"### Welcome! PolaMEP AI v{UpdateService.CurrentVersion} is ready.\n" +
+                "Type your request here or use any command directly from the **MEP/ELV AI** Ribbon tab."));
+
             if (!string.IsNullOrWhiteSpace(_settings.UpdateManifestUrl))
             {
                 CheckUpdateSilentlyAsync();
             }
+        }
+
+        private void OnExternalLanguageChanged(string lang)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                _settings.Language = lang;
+                _isLoadingUi = true;
+                try { SelectComboByTag(LanguageComboBox, lang); } finally { _isLoadingUi = false; }
+                ApplyLocalization();
+            });
+        }
+
+        private void LoadBrandLogo()
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream("AutoCADMepAi.Assets.polaris-chat-logo.png"))
+                {
+                    if (stream == null) return;
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = stream;
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    HeaderBrandLogo.Source = bmp;
+                }
+            }
+            catch { }
+        }
+
+        private void ApplyLocalization()
+        {
+            bool en = LocalizationService.IsEnglish;
+            HeaderTitleText.Text = $"PolaMEP AI";
+            CurrentVersionBadge.Text = $"v{UpdateService.CurrentVersion}";
+            LangToggleButton.Content = en ? "EN" : "VI";
+            SettingsToggleButton.Content = en ? "Settings" : "Cài đặt";
+            ClearChatButton.Content = en ? "New" : "Mới";
+            SendButton.Content = _isBusy ? (en ? "Stop" : "Dừng") : (en ? "Send" : "Gửi");
+
+            LblVersionTitle.Text = en ? "PolaMEP Tool Version" : "Phiên bản PolaMEP Tool";
+            CheckUpdateButton.Content = en ? "Check for Latest Update" : "Kiểm tra cập nhật mới nhất";
+            LblAiSection.Text = en ? "AI Provider & Drawing" : "Kết nối AI & Bản vẽ";
+            LblProvider.Text = en ? "AI Provider:" : "Nhà cung cấp (Provider):";
+            LblApiKey.Text = "API Key:";
+            LblModel.Text = "Model:";
+            LblUnit.Text = en ? "Drawing Unit (to meters):" : "Đơn vị bản vẽ (quy đổi mét):";
+            LblTeamSection.Text = en ? "Language & Team Sync" : "Ngôn ngữ & Đồng bộ Team";
+            LblLanguage.Text = en ? "Interface Language:" : "Ngôn ngữ giao diện (Language):";
+            LblUpdateUrl.Text = en ? "Auto-Update URL (version.json):" : "URL cập nhật (version.json):";
+            LblTeamUrl.Text = en ? "Team Mapping URL (optional):" : "URL Mapping Team (tùy chọn):";
+            OpenMappingButton.Content = en ? "Block Mapping" : "Mapping Block";
+            SyncMappingButton.Content = en ? "Sync Team" : "Đồng bộ Team";
+            SaveSettingsButton.Content = en ? "Save Settings" : "Lưu cài đặt";
+            InstallUpdateButton.Content = en ? "Update Now" : "Cập nhật ngay";
+
+            if (_availableUpdate == null)
+            {
+                UpdateVersionStatusText.Text = en
+                    ? $"Installed: v{UpdateService.CurrentVersion} — Click below to check latest release."
+                    : $"Đang dùng: v{UpdateService.CurrentVersion} — Bấm để kiểm tra bản mới nhất.";
+            }
+
+            if (!_isBusy)
+            {
+                StatusText.Text = en ? "Ready." : "Sẵn sàng.";
+            }
+
+            UpdateProviderBadge();
         }
 
         private void LoadSettingsToUi()
@@ -55,6 +131,7 @@ namespace AutoCADMepAi.UI
             {
                 SelectComboByTag(ProviderComboBox, _settings.Provider.ToString());
                 SelectComboByTag(UnitComboBox, _settings.DrawingUnitToMeters.ToString(CultureInfo.InvariantCulture));
+                SelectComboByTag(LanguageComboBox, LocalizationService.CurrentLanguage);
                 UpdateUrlBox.Text = _settings.UpdateManifestUrl ?? "";
                 TeamMappingUrlBox.Text = _settings.TeamMappingUrl ?? "";
                 SyncProviderFieldsToUi();
@@ -88,8 +165,10 @@ namespace AutoCADMepAi.UI
         private void UpdateProviderBadge()
         {
             var hasKey = !string.IsNullOrWhiteSpace(_settings.GetActiveApiKey());
-            var keyStatus = hasKey ? _settings.GetActiveModel() : "Chưa nhập API Key";
-            ProviderBadgeText.Text = $"{_settings.Provider} • {keyStatus}";
+            var keyStatus = hasKey
+                ? _settings.GetActiveModel()
+                : LocalizationService.T("Chưa nhập API Key", "Missing API Key");
+            ProviderBadgeText.Text = $"{_settings.Provider} • {keyStatus} • v{UpdateService.CurrentVersion}";
         }
 
         private static void SelectComboByTag(ComboBox combo, string tag)
@@ -103,6 +182,20 @@ namespace AutoCADMepAi.UI
                 }
             }
             if (combo.Items.Count > 0) combo.SelectedIndex = 0;
+        }
+
+        private void LangToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            LocalizationService.ToggleLanguage();
+        }
+
+        private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoadingUi) return;
+            if (LanguageComboBox.SelectedItem is ComboBoxItem item && item.Tag is string lang)
+            {
+                LocalizationService.SetLanguage(lang);
+            }
         }
 
         private void SettingsToggleButton_Click(object sender, RoutedEventArgs e)
@@ -143,38 +236,13 @@ namespace AutoCADMepAi.UI
             }
         }
 
-        private void ArrayDevices_Click(object sender, RoutedEventArgs e)
-        {
-            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
-            if (doc == null) return;
-            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
-            doc.SendStringToExecute("MEPAI_ARRAY ", true, false, false);
-            StatusText.Text = "Đang chạy lệnh Rải đèn - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
-        }
-
-        private void AutoWiring_Click(object sender, RoutedEventArgs e)
-        {
-            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
-            if (doc == null) return;
-            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
-            doc.SendStringToExecute("MEPAI_WIRE ", true, false, false);
-            StatusText.Text = "Đang chạy lệnh Nối dây tự động - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
-        }
-
-        private void CoverageCheck_Click(object sender, RoutedEventArgs e)
-        {
-            var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
-            if (doc == null) return;
-            try { Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView(); } catch { }
-            doc.SendStringToExecute("MEPAI_COVERAGE ", true, false, false);
-            StatusText.Text = "Đang chạy lệnh Kiểm tra vùng phủ - làm theo hướng dẫn ở dòng lệnh AutoCAD.";
-        }
-
         private void OpenMappingButton_Click(object sender, RoutedEventArgs e)
         {
             BlockMappingService.Load();
             TryOpenPath(BlockMappingService.MappingFilePath);
-            StatusText.Text = "Đã mở file Mapping Block chuẩn công ty (block-mapping.json).";
+            StatusText.Text = LocalizationService.T(
+                "Đã mở file Mapping Block (block-mapping.json).",
+                "Opened Block Mapping file (block-mapping.json).");
         }
 
         private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -189,11 +257,14 @@ namespace AutoCADMepAi.UI
 
             _settings.UpdateManifestUrl = UpdateUrlBox.Text?.Trim() ?? "";
             _settings.TeamMappingUrl = TeamMappingUrlBox.Text?.Trim() ?? "";
+            _settings.Language = LocalizationService.CurrentLanguage;
 
             SettingsService.Save(_settings);
             UpdateProviderBadge();
             SettingsPanel.Visibility = Visibility.Collapsed;
-            StatusText.Text = $"Đã lưu cài đặt ({_settings.Provider} - {_settings.GetActiveModel()}).";
+            StatusText.Text = LocalizationService.T(
+                $"Đã lưu cài đặt ({_settings.Provider} - {_settings.GetActiveModel()}).",
+                $"Settings saved ({_settings.Provider} - {_settings.GetActiveModel()}).");
         }
 
         private async void SyncMappingButton_Click(object sender, RoutedEventArgs e)
@@ -201,24 +272,27 @@ namespace AutoCADMepAi.UI
             var url = TeamMappingUrlBox.Text?.Trim();
             if (string.IsNullOrWhiteSpace(url))
             {
-                StatusText.Text = "Hãy nhập URL (hoặc đường dẫn LAN) file block-mapping.json của Team trước.";
+                StatusText.Text = LocalizationService.T(
+                    "Hãy nhập URL file block-mapping.json của Team trước.",
+                    "Please enter your Team block-mapping.json URL first.");
                 return;
             }
 
             SyncMappingButton.IsEnabled = false;
-            StatusText.Text = "Đang đồng bộ Mapping Block từ Team...";
+            StatusText.Text = LocalizationService.T("Đang đồng bộ Mapping Team...", "Syncing Team Mapping...");
             try
             {
                 int count = await BlockMappingService.SyncFromTeamUrlAsync(url);
                 _settings.TeamMappingUrl = url;
                 SettingsService.Save(_settings);
-                StatusText.Text = $"Đã đồng bộ thành công {count} quy tắc Mapping Block từ Team!";
-                AddBubble("system", $"Đã đồng bộ thành công **{count} quy tắc Mapping Block** dùng chung của Team.");
+                StatusText.Text = LocalizationService.T(
+                    $"Đã đồng bộ {count} quy tắc Mapping Block!",
+                    $"Synced {count} Block Mapping rules!");
             }
             catch (Exception ex)
             {
-                StatusText.Text = $"Lỗi đồng bộ Mapping: {ex.Message}";
-                AddBubble("error", $"Không đồng bộ được Mapping Team: {ex.Message}");
+                StatusText.Text = $"Lỗi: {ex.Message}";
+                AddBubble("error", ex.Message);
             }
             finally
             {
@@ -235,11 +309,14 @@ namespace AutoCADMepAi.UI
                 {
                     ShowUpdateBanner(res.Manifest);
                 }
+                else if (res.Manifest != null)
+                {
+                    UpdateVersionStatusText.Text = LocalizationService.T(
+                        $"Đang dùng bản mới nhất: v{UpdateService.CurrentVersion} (bản trên máy chủ: v{res.Manifest.Version}).",
+                        $"Up to date: v{UpdateService.CurrentVersion} (latest on server: v{res.Manifest.Version}).");
+                }
             }
-            catch
-            {
-                // Bỏ qua lỗi mạng khi kiểm tra ngầm lúc khởi động
-            }
+            catch { }
         }
 
         private async void CheckUpdateButton_Click(object sender, RoutedEventArgs e)
@@ -247,29 +324,37 @@ namespace AutoCADMepAi.UI
             var url = UpdateUrlBox.Text?.Trim();
             if (string.IsNullOrWhiteSpace(url))
             {
-                StatusText.Text = "Hãy nhập URL file version.json (GitHub Releases / Web) trước.";
+                UpdateVersionStatusText.Text = LocalizationService.T(
+                    "Chưa nhập URL file version.json.",
+                    "Please enter the version.json URL.");
                 return;
             }
 
             CheckUpdateButton.IsEnabled = false;
-            StatusText.Text = "Đang kiểm tra bản cập nhật mới...";
+            UpdateVersionStatusText.Text = LocalizationService.T("Đang kiểm tra phiên bản mới...", "Checking for latest release...");
             try
             {
                 var res = await UpdateService.CheckForUpdateAsync(url);
-                StatusText.Text = res.Message;
                 if (res.HasUpdate && res.Manifest != null)
                 {
                     ShowUpdateBanner(res.Manifest);
+                    UpdateVersionStatusText.Text = LocalizationService.T(
+                        $"Có bản mới v{res.Manifest.Version} (hiện tại: v{UpdateService.CurrentVersion})!",
+                        $"New update available: v{res.Manifest.Version} (current: v{UpdateService.CurrentVersion})!");
                 }
                 else
                 {
-                    AddBubble("system", res.Message);
+                    string remoteVer = res.Manifest?.Version ?? UpdateService.CurrentVersion;
+                    UpdateVersionStatusText.Text = LocalizationService.T(
+                        $"✓ Đang dùng bản mới nhất: v{UpdateService.CurrentVersion} (mới nhất trên GitHub: v{remoteVer}).",
+                        $"✓ You are on the latest version: v{UpdateService.CurrentVersion} (GitHub latest: v{remoteVer}).");
                 }
+                StatusText.Text = res.Message;
             }
             catch (Exception ex)
             {
+                UpdateVersionStatusText.Text = $"Lỗi kiểm tra: {ex.Message}";
                 StatusText.Text = $"Lỗi kiểm tra cập nhật: {ex.Message}";
-                AddBubble("error", $"Không kiểm tra được cập nhật: {ex.Message}");
             }
             finally
             {
@@ -280,9 +365,11 @@ namespace AutoCADMepAi.UI
         private void ShowUpdateBanner(UpdateManifest manifest)
         {
             _availableUpdate = manifest;
-            UpdateBannerTitle.Text = $"Có bản cập nhật mới v{manifest.Version} (hiện tại v{UpdateService.CurrentVersion})";
+            UpdateBannerTitle.Text = LocalizationService.T(
+                $"Có bản cập nhật mới v{manifest.Version} (hiện tại v{UpdateService.CurrentVersion})",
+                $"Update available: v{manifest.Version} (current v{UpdateService.CurrentVersion})");
             UpdateBannerNotes.Text = string.IsNullOrWhiteSpace(manifest.ReleaseNotes)
-                ? "Bấm 'Cập nhật ngay' để tải và nâng cấp tự động."
+                ? LocalizationService.T("Bấm 'Cập nhật ngay' để nâng cấp tự động.", "Click 'Update Now' to upgrade automatically.")
                 : manifest.ReleaseNotes;
             UpdateBanner.Visibility = Visibility.Visible;
         }
@@ -318,8 +405,10 @@ namespace AutoCADMepAi.UI
             if (_isBusy) return;
             _agentService.ClearHistory();
             MessagesPanel.Children.Clear();
-            AddBubble("assistant", "Đã bắt đầu cuộc hội thoại mới. Bạn cần mình hỗ trợ gì trên bản vẽ hiện tại?");
-            StatusText.Text = "Sẵn sàng.";
+            AddBubble("assistant", LocalizationService.T(
+                "Đã bắt đầu cuộc hội thoại mới. Bạn cần mình hỗ trợ gì trên bản vẽ hiện tại?",
+                "Started a new chat session. How can I help with your active drawing?"));
+            StatusText.Text = LocalizationService.T("Sẵn sàng.", "Ready.");
         }
 
         public void TriggerPrompt(string prompt)
@@ -327,16 +416,6 @@ namespace AutoCADMepAi.UI
             if (string.IsNullOrWhiteSpace(prompt) || _isBusy) return;
             PromptInputBox.Text = prompt;
             SendPromptAsync();
-        }
-
-        private void QuickAction_Click(object sender, RoutedEventArgs e)
-        {
-            if (_isBusy) return;
-            if (sender is Button btn && btn.Tag is string prompt)
-            {
-                PromptInputBox.Text = prompt;
-                SendPromptAsync();
-            }
         }
 
         private void PromptInputBox_KeyDown(object sender, KeyEventArgs e)
@@ -368,7 +447,7 @@ namespace AutoCADMepAi.UI
             AddBubble("user", text);
 
             _isBusy = true;
-            SendButton.Content = "Dừng";
+            SendButton.Content = LocalizationService.T("Dừng", "Stop");
             BusyProgressBar.Visibility = Visibility.Visible;
             _cts = new CancellationTokenSource();
 
@@ -381,22 +460,22 @@ namespace AutoCADMepAi.UI
                     _cts.Token);
 
                 AddBubble("assistant", result.Text, result.Artifact);
-                StatusText.Text = "Hoàn tất.";
+                StatusText.Text = LocalizationService.T("Hoàn tất.", "Done.");
             }
             catch (OperationCanceledException)
             {
-                AddBubble("system", "Đã hủy yêu cầu.");
-                StatusText.Text = "Đã hủy.";
+                AddBubble("system", LocalizationService.T("Đã hủy yêu cầu.", "Request cancelled."));
+                StatusText.Text = LocalizationService.T("Đã hủy.", "Cancelled.");
             }
             catch (Exception ex)
             {
                 AddBubble("error", $"Lỗi: {ex.Message}");
-                StatusText.Text = "Có lỗi xảy ra.";
+                StatusText.Text = LocalizationService.T("Có lỗi xảy ra.", "Error occurred.");
             }
             finally
             {
                 _isBusy = false;
-                SendButton.Content = "Gửi";
+                SendButton.Content = LocalizationService.T("Gửi", "Send");
                 BusyProgressBar.Visibility = Visibility.Collapsed;
                 _cts?.Dispose();
                 _cts = null;
@@ -413,28 +492,28 @@ namespace AutoCADMepAi.UI
             switch (role)
             {
                 case "user":
-                    bg = new SolidColorBrush(Color.FromRgb(37, 99, 235));
-                    border = new SolidColorBrush(Color.FromRgb(59, 130, 246));
+                    bg = new LinearGradientBrush(Color.FromRgb(0x17, 0x43, 0x74), Color.FromRgb(0x2B, 0x6C, 0xB0), new Point(0, 0), new Point(1, 1));
+                    border = new SolidColorBrush(Color.FromRgb(0x63, 0xB3, 0xED));
                     align = HorizontalAlignment.Right;
-                    senderLabel = "Bạn";
+                    senderLabel = LocalizationService.T("Bạn", "You");
                     break;
                 case "error":
                     bg = new SolidColorBrush(Color.FromRgb(127, 29, 29));
                     border = new SolidColorBrush(Color.FromRgb(220, 38, 38));
                     align = HorizontalAlignment.Left;
-                    senderLabel = "Cảnh báo";
+                    senderLabel = LocalizationService.T("Cảnh báo", "Warning");
                     break;
                 case "system":
-                    bg = new SolidColorBrush(Color.FromRgb(55, 65, 81));
-                    border = new SolidColorBrush(Color.FromRgb(107, 114, 128));
+                    bg = new SolidColorBrush(Color.FromRgb(45, 55, 72));
+                    border = new SolidColorBrush(Color.FromRgb(100, 116, 139));
                     align = HorizontalAlignment.Left;
-                    senderLabel = "Hệ thống";
+                    senderLabel = LocalizationService.T("Hệ thống", "System");
                     break;
                 default:
-                    bg = new SolidColorBrush(Color.FromRgb(38, 38, 46));
-                    border = new SolidColorBrush(Color.FromRgb(64, 64, 78));
+                    bg = new SolidColorBrush(Color.FromRgb(30, 36, 48));
+                    border = new SolidColorBrush(Color.FromRgb(56, 68, 88));
                     align = HorizontalAlignment.Left;
-                    senderLabel = "AI MEP/ELV";
+                    senderLabel = "PolaMEP AI";
                     break;
             }
 
@@ -479,7 +558,6 @@ namespace AutoCADMepAi.UI
                 });
             }
 
-            // Nút hành động nhanh gắn ngay dưới bong bóng AI
             if (artifact != null)
             {
                 var actionBar = BuildActionBar(artifact);
@@ -502,11 +580,11 @@ namespace AutoCADMepAi.UI
             if (!string.IsNullOrWhiteSpace(artifact.ExportedExcelPath) && File.Exists(artifact.ExportedExcelPath))
             {
                 var xlsxPath = artifact.ExportedExcelPath;
-                var openExcelBtn = new Button { Content = "Mở file Excel (.xlsx)", Style = chipStyle };
+                var openExcelBtn = new Button { Content = LocalizationService.T("Mở file Excel (.xlsx)", "Open Excel (.xlsx)"), Style = chipStyle };
                 openExcelBtn.Click += (s, e) => TryOpenPath(xlsxPath);
                 panel.Children.Add(openExcelBtn);
 
-                var openFolderBtn = new Button { Content = "Mở thư mục xuất", Style = chipStyle };
+                var openFolderBtn = new Button { Content = LocalizationService.T("Mở thư mục xuất", "Open Folder"), Style = chipStyle };
                 openFolderBtn.Click += (s, e) => TryOpenPath(Path.GetDirectoryName(xlsxPath));
                 panel.Children.Add(openFolderBtn);
             }
@@ -514,7 +592,7 @@ namespace AutoCADMepAi.UI
             if (!string.IsNullOrWhiteSpace(artifact.ExportedDocxPath) && File.Exists(artifact.ExportedDocxPath))
             {
                 var docxPath = artifact.ExportedDocxPath;
-                var openDocxBtn = new Button { Content = "Mở file Word (.docx)", Style = chipStyle };
+                var openDocxBtn = new Button { Content = LocalizationService.T("Mở file Word (.docx)", "Open Word (.docx)"), Style = chipStyle };
                 openDocxBtn.Click += (s, e) => TryOpenPath(docxPath);
                 panel.Children.Add(openDocxBtn);
             }
@@ -522,7 +600,7 @@ namespace AutoCADMepAi.UI
             if (!string.IsNullOrWhiteSpace(artifact.MappingFilePath) && File.Exists(artifact.MappingFilePath))
             {
                 var mapPath = artifact.MappingFilePath;
-                var openMapBtn = new Button { Content = "Sửa Mapping Block", Style = chipStyle };
+                var openMapBtn = new Button { Content = LocalizationService.T("Sửa Mapping Block", "Edit Mapping"), Style = chipStyle };
                 openMapBtn.Click += (s, e) => TryOpenPath(mapPath);
                 panel.Children.Add(openMapBtn);
             }
@@ -532,14 +610,14 @@ namespace AutoCADMepAi.UI
                 var issues = artifact.QaIssues;
                 int currentIdx = 0;
 
-                var zoomBtn = new Button { Content = $"Zoom lỗi 1/{issues.Count}", Style = chipStyle };
+                var zoomBtn = new Button { Content = LocalizationService.T($"Zoom lỗi 1/{issues.Count}", $"Zoom Issue 1/{issues.Count}"), Style = chipStyle };
                 zoomBtn.Click += async (s, e) =>
                 {
                     var issue = issues[currentIdx];
                     await _agentService.ToolRegistry.ZoomToIssueAsync(issue);
-                    StatusText.Text = $"Đang xem lỗi [{currentIdx + 1}/{issues.Count}]: {issue.Message}";
+                    StatusText.Text = $"[{currentIdx + 1}/{issues.Count}]: {issue.Message}";
                     currentIdx = (currentIdx + 1) % issues.Count;
-                    zoomBtn.Content = $"Zoom lỗi tiếp ({currentIdx + 1}/{issues.Count})";
+                    zoomBtn.Content = LocalizationService.T($"Zoom lỗi tiếp ({currentIdx + 1}/{issues.Count})", $"Next Issue ({currentIdx + 1}/{issues.Count})");
                 };
                 panel.Children.Add(zoomBtn);
             }
@@ -548,13 +626,13 @@ namespace AutoCADMepAi.UI
             {
                 var bounds = artifact.SchematicBounds;
                 var label = string.Equals(bounds.SystemName, "LEGEND", StringComparison.OrdinalIgnoreCase)
-                    ? "Zoom xem bảng Legend"
-                    : "Zoom xem sơ đồ";
+                    ? LocalizationService.T("Zoom xem bảng Legend", "Zoom to Legend")
+                    : LocalizationService.T("Zoom xem sơ đồ", "Zoom to Schematic");
                 var zoomSchBtn = new Button { Content = label, Style = chipStyle };
                 zoomSchBtn.Click += async (s, e) =>
                 {
                     await _agentService.ToolRegistry.ZoomToSchematicAsync(bounds);
-                    StatusText.Text = $"Đã {label}.";
+                    StatusText.Text = label;
                 };
                 panel.Children.Add(zoomSchBtn);
             }

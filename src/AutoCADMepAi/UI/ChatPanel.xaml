@@ -1,16 +1,21 @@
 <UserControl x:Class="AutoCADMepAi.UI.ChatPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#1E1E22"
-             Foreground="#F0F0F5"
+             Background="#1B1F27"
+             Foreground="#F0F4F8"
              FontFamily="Segoe UI"
              FontSize="13">
 
     <UserControl.Resources>
+        <LinearGradientBrush x:Key="PolarisGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#174374" Offset="0"/>
+            <GradientStop Color="#2B6CB0" Offset="1"/>
+        </LinearGradientBrush>
+
         <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#2D2D34"/>
-            <Setter Property="Foreground" Value="#E6E6EE"/>
-            <Setter Property="BorderBrush" Value="#42424D"/>
+            <Setter Property="Background" Value="#262C36"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderBrush" Value="#3E4858"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -21,13 +26,14 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="5"
+                                CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#3B3B46"/>
+                                <Setter TargetName="border" Property="Background" Value="#323A48"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#63B3ED"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="border" Property="Opacity" Value="0.5"/>
@@ -39,22 +45,16 @@
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
-            <Setter Property="Background" Value="#2563EB"/>
-            <Setter Property="BorderBrush" Value="#3B82F6"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource PolarisGradient}"/>
+            <Setter Property="BorderBrush" Value="#63B3ED"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
-        <Style x:Key="QuickChip" TargetType="Button" BasedOn="{StaticResource ActionButton}">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Padding" Value="8,4"/>
-            <Setter Property="Margin" Value="0,0,6,6"/>
-        </Style>
-
         <Style x:Key="InlineActionChip" TargetType="Button" BasedOn="{StaticResource ActionButton}">
-            <Setter Property="Background" Value="#1E3A5F"/>
-            <Setter Property="BorderBrush" Value="#3B82F6"/>
-            <Setter Property="Foreground" Value="#DBEAFE"/>
+            <Setter Property="Background" Value="#174374"/>
+            <Setter Property="BorderBrush" Value="#63B3ED"/>
+            <Setter Property="Foreground" Value="#F0F9FF"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="Margin" Value="0,6,6,0"/>
@@ -66,27 +66,27 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Vertical" Margin="0,0,8,0">
-                <TextBlock Text="PolaMEP AI Assistant v3.2" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="SettingsToggleButton" Content="Cài đặt" Style="{StaticResource ActionButton}" Margin="0,0,6,0" Click="SettingsToggleButton_Click"/>
-                <Button x:Name="ClearChatButton" Content="Mới" Style="{StaticResource ActionButton}" Click="ClearChatButton_Click"/>
-            </StackPanel>
-        </Grid>
+        <!-- Header: Tiêu đề bên trái + Logo Polaris (Hình 5) bên phải -->
+        <Border Grid.Row="0" Background="#222833" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock x:Name="HeaderTitleText" Text="PolaMEP AI" FontSize="15" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#93C5FD" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#FFFFFF" CornerRadius="6" Padding="6,4" BorderBrush="#63B3ED" BorderThickness="1" VerticalAlignment="Center">
+                    <Image x:Name="HeaderBrandLogo" Height="34" Stretch="Uniform"/>
+                </Border>
+            </Grid>
+        </Border>
 
         <!-- Update Notification Banner -->
         <Border x:Name="UpdateBanner" Grid.Row="1" Visibility="Collapsed"
@@ -107,104 +107,125 @@
             </Grid>
         </Border>
 
-        <!-- Settings Drawer -->
+        <!-- Modern Redesigned Settings Drawer (Hình 3) -->
         <Border x:Name="SettingsPanel" Grid.Row="2" Visibility="Collapsed"
-                Background="#26262C" BorderBrush="#3E3E48" BorderThickness="1" CornerRadius="6"
-                Padding="10" Margin="0,0,0,8">
-            <StackPanel>
-                <TextBlock Text="Cấu hình nhà cung cấp AI &amp; Cập nhật" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8"/>
+                Background="#202631" BorderBrush="#3B495E" BorderThickness="1" CornerRadius="8"
+                Padding="10" Margin="0,0,0,8" MaxHeight="440">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Section 1: Phiên bản & Cập nhật -->
+                    <Border Background="#17253B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="LblVersionTitle" Text="Phiên bản PolaMEP Tool" FontSize="12" FontWeight="SemiBold" Foreground="#BFDBFE" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Background="#174374" BorderBrush="#63B3ED" BorderThickness="1" CornerRadius="10" Padding="8,2">
+                                    <TextBlock x:Name="CurrentVersionBadge" Text="v3.3.0" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="UpdateVersionStatusText" Grid.Row="1" Text="Đang dùng bản v3.3.0 — Bấm để kiểm tra bản mới nhất"
+                                       FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                            <Button x:Name="CheckUpdateButton" Grid.Row="2" Content="Kiểm tra cập nhật mới nhất"
+                                    Style="{StaticResource PrimaryButton}" Click="CheckUpdateButton_Click"/>
+                        </Grid>
+                    </Border>
 
-                <TextBlock Text="Nhà cung cấp (Provider):" FontSize="12" Foreground="#CBD5E1"/>
-                <ComboBox x:Name="ProviderComboBox" Margin="0,3,0,8" SelectionChanged="ProviderComboBox_SelectionChanged">
-                    <ComboBoxItem Content="Gemini (Google)" Tag="Gemini"/>
-                    <ComboBoxItem Content="OpenAI (GPT)" Tag="OpenAI"/>
-                    <ComboBoxItem Content="Claude (Anthropic)" Tag="Claude"/>
-                </ComboBox>
+                    <!-- Section 2: Kết nối AI -->
+                    <Border Background="#262D3A" BorderBrush="#384354" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="LblAiSection" Text="Kết nối AI &amp; Bản vẽ" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,8"/>
 
-                <TextBlock Text="API Key:" FontSize="12" Foreground="#CBD5E1"/>
-                <PasswordBox x:Name="ApiKeyBox" Margin="0,3,0,8" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+                            <TextBlock x:Name="LblProvider" Text="Nhà cung cấp (Provider):" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <ComboBox x:Name="ProviderComboBox" Margin="0,3,0,8" SelectionChanged="ProviderComboBox_SelectionChanged">
+                                <ComboBoxItem Content="Gemini (Google)" Tag="Gemini"/>
+                                <ComboBoxItem Content="OpenAI (GPT)" Tag="OpenAI"/>
+                                <ComboBoxItem Content="Claude (Anthropic)" Tag="Claude"/>
+                            </ComboBox>
 
-                <TextBlock Text="Model:" FontSize="12" Foreground="#CBD5E1"/>
-                <TextBox x:Name="ModelBox" Margin="0,3,0,8" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+                            <TextBlock x:Name="LblApiKey" Text="API Key:" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <PasswordBox x:Name="ApiKeyBox" Margin="0,3,0,8" Padding="6,4" Background="#161B22" Foreground="#FFFFFF" BorderBrush="#424D5E"/>
 
-                <TextBlock Text="Đơn vị bản vẽ (để quy đổi chiều dài sang mét):" FontSize="12" Foreground="#CBD5E1"/>
-                <ComboBox x:Name="UnitComboBox" Margin="0,3,0,8">
-                    <ComboBoxItem Content="Milimet (mm) - mặc định CAD VN" Tag="0.001"/>
-                    <ComboBoxItem Content="Centimet (cm)" Tag="0.01"/>
-                    <ComboBoxItem Content="Met (m)" Tag="1.0"/>
-                </ComboBox>
+                            <TextBlock x:Name="LblModel" Text="Model:" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <TextBox x:Name="ModelBox" Margin="0,3,0,8" Padding="6,4" Background="#161B22" Foreground="#FFFFFF" BorderBrush="#424D5E"/>
 
-                <TextBlock Text="URL cập nhật tự động (version.json trên GitHub/Web):" FontSize="12" Foreground="#CBD5E1"/>
-                <TextBox x:Name="UpdateUrlBox" Margin="0,3,0,8" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+                            <TextBlock x:Name="LblUnit" Text="Đơn vị bản vẽ (quy đổi mét):" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <ComboBox x:Name="UnitComboBox" Margin="0,3,0,0">
+                                <ComboBoxItem Content="Milimet (mm) - mặc định CAD VN" Tag="0.001"/>
+                                <ComboBoxItem Content="Centimet (cm)" Tag="0.01"/>
+                                <ComboBoxItem Content="Met (m)" Tag="1.0"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
 
-                <TextBlock Text="URL Mapping Block dùng chung theo Team (tùy chọn):" FontSize="12" Foreground="#CBD5E1"/>
-                <TextBox x:Name="TeamMappingUrlBox" Margin="0,3,0,10" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+                    <!-- Section 3: Ngôn ngữ & Đồng bộ Team -->
+                    <Border Background="#262D3A" BorderBrush="#384354" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="LblTeamSection" Text="Ngôn ngữ &amp; Đồng bộ Team" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" Margin="0,0,0,8"/>
 
-                <WrapPanel HorizontalAlignment="Right">
-                    <Button x:Name="SyncMappingButton" Content="Đồng bộ Mapping Team" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="SyncMappingButton_Click"/>
-                    <Button x:Name="CheckUpdateButton" Content="Kiểm tra cập nhật" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="CheckUpdateButton_Click"/>
-                    <Button Content="Mapping Block" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="OpenMappingButton_Click"/>
-                    <Button Content="Lưu cài đặt" Style="{StaticResource PrimaryButton}" Margin="0,0,0,4" Click="SaveSettingsButton_Click"/>
-                </WrapPanel>
-            </StackPanel>
+                            <TextBlock x:Name="LblLanguage" Text="Ngôn ngữ giao diện (Language):" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <ComboBox x:Name="LanguageComboBox" Margin="0,3,0,8" SelectionChanged="LanguageComboBox_SelectionChanged">
+                                <ComboBoxItem Content="Tiếng Việt (VI)" Tag="vi"/>
+                                <ComboBoxItem Content="English (EN)" Tag="en"/>
+                            </ComboBox>
+
+                            <TextBlock x:Name="LblUpdateUrl" Text="URL cập nhật (version.json):" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <TextBox x:Name="UpdateUrlBox" Margin="0,3,0,8" Padding="6,4" Background="#161B22" Foreground="#FFFFFF" BorderBrush="#424D5E"/>
+
+                            <TextBlock x:Name="LblTeamUrl" Text="URL Mapping Team (tùy chọn):" FontSize="11.5" Foreground="#CBD5E1"/>
+                            <TextBox x:Name="TeamMappingUrlBox" Margin="0,3,0,8" Padding="6,4" Background="#161B22" Foreground="#FFFFFF" BorderBrush="#424D5E"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="OpenMappingButton" Grid.Column="0" Content="Mapping Block" Style="{StaticResource ActionButton}" Click="OpenMappingButton_Click"/>
+                                <Button x:Name="SyncMappingButton" Grid.Column="2" Content="Đồng bộ Team" Style="{StaticResource ActionButton}" Click="SyncMappingButton_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Button x:Name="SaveSettingsButton" Content="Lưu cài đặt" Style="{StaticResource PrimaryButton}" Padding="10,7" Click="SaveSettingsButton_Click"/>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
-        <!-- Quick Actions -->
-        <WrapPanel Grid.Row="3" Margin="0,0,0,4">
-            <Button Content="Bóc BOQ (.xlsx)" Style="{StaticResource QuickChip}"
-                    Tag="Hãy bóc khối lượng BOQ thiết bị MEP/ELV theo bảng Mapping chuẩn công ty (tự lọc bỏ Layer kiến trúc/khung tên, đếm cả Nested Block) và chiều dài tuyến dây/ống theo Layer, đồng thời xuất ra file Excel (.xlsx)."
-                    Click="QuickAction_Click"/>
-            <Button Content="Đánh số Auto-Tag" Style="{StaticResource QuickChip}"
-                    Tag="Hãy kiểm tra xem mình có đang chọn thiết bị nào không: nếu có thì tự động đánh số (Auto-Tagging) các thiết bị đang chọn từ trên xuống dưới, trái sang phải; nếu chưa chọn thì liệt kê các loại Block để mình chọn đánh số."
-                    Click="QuickAction_Click"/>
-            <Button Content="Rải đèn theo phòng" Style="{StaticResource QuickChip}" Click="ArrayDevices_Click"/>
-            <Button Content="Nối dây tự động" Style="{StaticResource QuickChip}" Click="AutoWiring_Click"/>
-            <Button Content="Vùng phủ / Điểm mù" Style="{StaticResource QuickChip}" Click="CoverageCheck_Click"/>
-            <Button Content="Phụ tải Tủ điện" Style="{StaticResource QuickChip}"
-                    Tag="Hãy tự lập Bảng phụ tải Tủ điện (Load Schedule) từ các thiết bị trên bản vẽ này và xuất file Excel (.xlsx)."
-                    Click="QuickAction_Click"/>
-            <Button Content="Cấu hình ELV" Style="{StaticResource QuickChip}"
-                    Tag="Hãy tính cấu hình hệ ELV (CCTV, NVR 30 ngày, Switch PoE, Amply PA, UPS) từ bản vẽ và xuất Excel (.xlsx)."
-                    Click="QuickAction_Click"/>
-            <Button Content="So sánh Rev1/2" Style="{StaticResource QuickChip}"
-                    Tag="Hãy so sánh bản vẽ hiện tại (Rev 2) với file bản vẽ cũ (Rev 1), tô màu Xanh/Đỏ/Vàng và xuất Excel chênh lệch."
-                    Click="QuickAction_Click"/>
-            <Button Content="Dọn Layer" Style="{StaticResource QuickChip}"
-                    Tag="Hãy dọn và chuẩn hóa Layer 1-click: gom các Block sai Layer 0/Defpoints về đúng Layer hệ thống và xóa nét vẽ đè trùng."
-                    Click="QuickAction_Click"/>
-            <Button Content="Thuyết minh (.docx)" Style="{StaticResource QuickChip}"
-                    Tag="Hãy xuất Thuyết minh Thiết kế kỹ thuật Word (.docx) đồng bộ toàn bộ số liệu BOQ, Phụ tải và Cấu hình ELV từ bản vẽ hiện tại."
-                    Click="QuickAction_Click"/>
-            <Button Content="Tra TCVN" Style="{StaticResource QuickChip}"
-                    Tag="Hãy liệt kê các tiêu chuẩn Việt Nam (TCVN/QCVN) đang có sẵn trong bộ tra cứu nhanh để mình hỏi."
-                    Click="QuickAction_Click"/>
-            <Button Content="Vẽ bảng Legend" Style="{StaticResource QuickChip}"
-                    Tag="Hãy tự động vẽ Bảng chú giải ký hiệu thiết bị MEP/ELV (Auto-Legend) từ bản vẽ hiện tại, có chèn Block ký hiệu thật và tên thiết bị chuẩn công ty."
-                    Click="QuickAction_Click"/>
-            <Button Content="Kiểm tra QA/QC" Style="{StaticResource QuickChip}"
-                    Tag="Hãy kiểm tra lỗi bản vẽ (Block trùng, sai Layer 0/Defpoints, thiếu Attribute, nét vẽ rác dài 0) và khoanh tròn màu đỏ các vị trí lỗi trên bản vẽ."
-                    Click="QuickAction_Click"/>
-            <Button Content="Sơ đồ nguyên lý" Style="{StaticResource QuickChip}"
-                    Tag="Hãy đọc bản vẽ hiện tại và vẽ sơ đồ nguyên lý hệ thống MEP/ELV phù hợp (nếu bản vẽ trống thì vẽ sơ đồ CCTV mẫu: 1 NVR 16 kênh, 2 Switch PoE 8 port, 12 Camera IP cáp Cat6)."
-                    Click="QuickAction_Click"/>
-        </WrapPanel>
-
-        <!-- Chat Messages -->
-        <Border Grid.Row="4" Background="#17171B" BorderBrush="#33333C" BorderThickness="1" CornerRadius="6" Padding="6">
+        <!-- Chat Messages (Toàn bộ không gian cho Chat - đã bỏ dãy nút dư ở Hình 1) -->
+        <Border Grid.Row="3" Background="#14181F" BorderBrush="#2E3746" BorderThickness="1" CornerRadius="8" Padding="6">
             <ScrollViewer x:Name="ChatScrollViewer" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="MessagesPanel"/>
             </ScrollViewer>
         </Border>
 
-        <!-- Live Status + Progress Bar -->
-        <StackPanel Grid.Row="5" Margin="2,6,2,6">
+        <!-- Bottom Utility Bar: Trạng thái + Cài đặt + Mới + VI/EN (chuyển xuống dưới theo Hình 2) -->
+        <StackPanel Grid.Row="4" Margin="0,6,0,6">
             <ProgressBar x:Name="BusyProgressBar" Height="3" IsIndeterminate="True" Visibility="Collapsed"
-                         Foreground="#3B82F6" Background="#2B2B33" BorderThickness="0" Margin="0,0,0,4"/>
-            <TextBlock x:Name="StatusText" Text="Sẵn sàng." FontSize="11.5" Foreground="#9CA3AF"/>
+                         Foreground="#63B3ED" Background="#262C36" BorderThickness="0" Margin="0,0,0,5"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusText" Text="Sẵn sàng." FontSize="11.5" Foreground="#94A3B8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,6,0"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="LangToggleButton" Content="VI" Style="{StaticResource ActionButton}" FontSize="11.5" Padding="8,4" Margin="0,0,5,0" Click="LangToggleButton_Click"/>
+                    <Button x:Name="SettingsToggleButton" Content="Cài đặt" Style="{StaticResource ActionButton}" FontSize="11.5" Padding="9,4" Margin="0,0,5,0" Click="SettingsToggleButton_Click"/>
+                    <Button x:Name="ClearChatButton" Content="Mới" Style="{StaticResource ActionButton}" FontSize="11.5" Padding="9,4" Click="ClearChatButton_Click"/>
+                </StackPanel>
+            </Grid>
         </StackPanel>
 
         <!-- Input Area -->
-        <Grid Grid.Row="6">
+        <Grid Grid.Row="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -217,15 +238,15 @@
                      TextWrapping="Wrap"
                      VerticalScrollBarVisibility="Auto"
                      Padding="8,6"
-                     Background="#26262C"
+                     Background="#222833"
                      Foreground="#FFFFFF"
                      CaretBrush="#FFFFFF"
-                     BorderBrush="#42424D"
+                     BorderBrush="#3E4858"
                      KeyDown="PromptInputBox_KeyDown"/>
             <Button x:Name="SendButton"
                     Grid.Column="1"
                     Content="Gửi"
-                    Width="66"
+                    Width="68"
                     Margin="6,0,0,0"
                     Style="{StaticResource PrimaryButton}"
                     Click="SendButton_Click"/>
