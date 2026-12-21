@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>PolaMEP for Revit</Name>
+    <Assembly>PolaMepRevit\PolaMepRevit.dll</Assembly>
+    <AddInId>9F8C2A14-7B3E-4D12-A610-2026B1C9E401</AddInId>
+    <FullClassName>PolaMepRevit.RevitApp</FullClassName>
+    <VendorId>POLAMEP</VendorId>
+    <VendorDescription>PolaMEP AI Assistant for Revit MEP/ELV</VendorDescription>
+  </AddIn>
+</RevitAddIns>

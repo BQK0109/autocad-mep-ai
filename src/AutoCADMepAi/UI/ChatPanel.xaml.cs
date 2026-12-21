@@ -56,6 +56,7 @@ namespace AutoCADMepAi.UI
                 SelectComboByTag(ProviderComboBox, _settings.Provider.ToString());
                 SelectComboByTag(UnitComboBox, _settings.DrawingUnitToMeters.ToString(CultureInfo.InvariantCulture));
                 UpdateUrlBox.Text = _settings.UpdateManifestUrl ?? "";
+                TeamMappingUrlBox.Text = _settings.TeamMappingUrl ?? "";
                 SyncProviderFieldsToUi();
                 UpdateProviderBadge();
             }
@@ -187,11 +188,42 @@ namespace AutoCADMepAi.UI
             }
 
             _settings.UpdateManifestUrl = UpdateUrlBox.Text?.Trim() ?? "";
+            _settings.TeamMappingUrl = TeamMappingUrlBox.Text?.Trim() ?? "";
 
             SettingsService.Save(_settings);
             UpdateProviderBadge();
             SettingsPanel.Visibility = Visibility.Collapsed;
             StatusText.Text = $"Đã lưu cài đặt ({_settings.Provider} - {_settings.GetActiveModel()}).";
+        }
+
+        private async void SyncMappingButton_Click(object sender, RoutedEventArgs e)
+        {
+            var url = TeamMappingUrlBox.Text?.Trim();
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                StatusText.Text = "Hãy nhập URL (hoặc đường dẫn LAN) file block-mapping.json của Team trước.";
+                return;
+            }
+
+            SyncMappingButton.IsEnabled = false;
+            StatusText.Text = "Đang đồng bộ Mapping Block từ Team...";
+            try
+            {
+                int count = await BlockMappingService.SyncFromTeamUrlAsync(url);
+                _settings.TeamMappingUrl = url;
+                SettingsService.Save(_settings);
+                StatusText.Text = $"Đã đồng bộ thành công {count} quy tắc Mapping Block từ Team!";
+                AddBubble("system", $"Đã đồng bộ thành công **{count} quy tắc Mapping Block** dùng chung của Team.");
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = $"Lỗi đồng bộ Mapping: {ex.Message}";
+                AddBubble("error", $"Không đồng bộ được Mapping Team: {ex.Message}");
+            }
+            finally
+            {
+                SyncMappingButton.IsEnabled = true;
+            }
         }
 
         private async void CheckUpdateSilentlyAsync()
@@ -477,6 +509,14 @@ namespace AutoCADMepAi.UI
                 var openFolderBtn = new Button { Content = "Mở thư mục xuất", Style = chipStyle };
                 openFolderBtn.Click += (s, e) => TryOpenPath(Path.GetDirectoryName(xlsxPath));
                 panel.Children.Add(openFolderBtn);
+            }
+
+            if (!string.IsNullOrWhiteSpace(artifact.ExportedDocxPath) && File.Exists(artifact.ExportedDocxPath))
+            {
+                var docxPath = artifact.ExportedDocxPath;
+                var openDocxBtn = new Button { Content = "Mở file Word (.docx)", Style = chipStyle };
+                openDocxBtn.Click += (s, e) => TryOpenPath(docxPath);
+                panel.Children.Add(openDocxBtn);
             }
 
             if (!string.IsNullOrWhiteSpace(artifact.MappingFilePath) && File.Exists(artifact.MappingFilePath))

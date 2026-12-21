@@ -11,6 +11,7 @@ namespace AutoCADMepAi.Services.Cad
     public class ToolActionArtifact
     {
         public string ExportedExcelPath { get; set; }
+        public string ExportedDocxPath { get; set; }
         public string MappingFilePath { get; set; }
         public List<QaIssueItem> QaIssues { get; set; }
         public SchematicDrawResult SchematicBounds { get; set; }
@@ -296,6 +297,26 @@ namespace AutoCADMepAi.Services.Cad
                         {
                             ["storage_days"] = new JObject { ["type"] = "integer", ["description"] = "Số ngày lưu trữ NVR (mặc định 30)." },
                             ["bitrate_mbps"] = new JObject { ["type"] = "number", ["description"] = "Bitrate mỗi Camera (Mbps, mặc định 4.0)." }
+                        }
+                    }
+                },
+                new ToolDefinition
+                {
+                    Name = "export_design_spec_docx",
+                    Description = "Tự động xuất Thuyết minh Thiết kế kỹ thuật Word (.docx) đồng bộ toàn bộ số liệu BOQ, Bảng phụ tải Tủ điện và Cấu hình hệ ELV từ bản vẽ hiện tại.",
+                    ParametersSchema = new JObject { ["type"] = "object", ["properties"] = new JObject() }
+                },
+                new ToolDefinition
+                {
+                    Name = "lookup_vietnam_standard",
+                    Description = "Tra cứu nhanh Tiêu chuẩn / Quy chuẩn Việt Nam cho MEP/ELV: TCVN 5738 (Báo cháy), QCVN 06 (PCCC), TCVN 7114 (Độ rọi Lux), TCVN 9206/9207 (Điện), TCVN 10251 (Mạng LAN/ELV).",
+                    ParametersSchema = new JObject
+                    {
+                        ["type"] = "object",
+                        ["required"] = new JArray("query"),
+                        ["properties"] = new JObject
+                        {
+                            ["query"] = new JObject { ["type"] = "string", ["description"] = "Từ khóa cần tra cứu (VD: TCVN 5738, độ rọi văn phòng, cáp Cat6, chọn dây ổ cắm)." }
                         }
                     }
                 },
@@ -644,6 +665,22 @@ namespace AutoCADMepAi.Services.Cad
                             artifactCollector.ExportedExcelPath = elvRep.ExportedExcelPath;
                         }
                         return JsonConvert.SerializeObject(elvRep);
+                    }
+
+                    case "export_design_spec_docx":
+                    {
+                        var specRep = await _dispatcher.RunOnMainThreadAsync(DesignSpecService.GenerateDesignSpecDocx);
+                        if (artifactCollector != null && !string.IsNullOrWhiteSpace(specRep.ExportedDocxPath))
+                        {
+                            artifactCollector.ExportedDocxPath = specRep.ExportedDocxPath;
+                        }
+                        return JsonConvert.SerializeObject(specRep);
+                    }
+
+                    case "lookup_vietnam_standard":
+                    {
+                        var query = args["query"]?.ToString() ?? "";
+                        return JsonConvert.SerializeObject(TcvnKnowledgeService.Lookup(query));
                     }
 
                     case "draw_mep_schematic":

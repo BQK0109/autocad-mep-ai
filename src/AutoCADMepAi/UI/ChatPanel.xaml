@@ -79,7 +79,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Vertical" Margin="0,0,8,0">
-                <TextBlock Text="PolaMEP AI Assistant v3.0" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="PolaMEP AI Assistant v3.1" FontSize="13.5" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="ProviderBadgeText" Text="Gemini • Chưa cấu hình API Key" FontSize="11" Foreground="#9CA3AF" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -135,9 +135,13 @@
                 </ComboBox>
 
                 <TextBlock Text="URL cập nhật tự động (version.json trên GitHub/Web):" FontSize="12" Foreground="#CBD5E1"/>
-                <TextBox x:Name="UpdateUrlBox" Margin="0,3,0,10" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+                <TextBox x:Name="UpdateUrlBox" Margin="0,3,0,8" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
+
+                <TextBlock Text="URL Mapping Block dùng chung theo Team (tùy chọn):" FontSize="12" Foreground="#CBD5E1"/>
+                <TextBox x:Name="TeamMappingUrlBox" Margin="0,3,0,10" Padding="6,4" Background="#1A1A1E" Foreground="#FFFFFF" BorderBrush="#42424D"/>
 
                 <WrapPanel HorizontalAlignment="Right">
+                    <Button x:Name="SyncMappingButton" Content="Đồng bộ Mapping Team" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="SyncMappingButton_Click"/>
                     <Button x:Name="CheckUpdateButton" Content="Kiểm tra cập nhật" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="CheckUpdateButton_Click"/>
                     <Button Content="Mapping Block" Style="{StaticResource ActionButton}" Margin="0,0,6,4" Click="OpenMappingButton_Click"/>
                     <Button Content="Lưu cài đặt" Style="{StaticResource PrimaryButton}" Margin="0,0,0,4" Click="SaveSettingsButton_Click"/>
@@ -167,6 +171,12 @@
                     Click="QuickAction_Click"/>
             <Button Content="Dọn Layer" Style="{StaticResource QuickChip}"
                     Tag="Hãy dọn và chuẩn hóa Layer 1-click: gom các Block sai Layer 0/Defpoints về đúng Layer hệ thống và xóa nét vẽ đè trùng."
+                    Click="QuickAction_Click"/>
+            <Button Content="Thuyết minh (.docx)" Style="{StaticResource QuickChip}"
+                    Tag="Hãy xuất Thuyết minh Thiết kế kỹ thuật Word (.docx) đồng bộ toàn bộ số liệu BOQ, Phụ tải và Cấu hình ELV từ bản vẽ hiện tại."
+                    Click="QuickAction_Click"/>
+            <Button Content="Tra TCVN" Style="{StaticResource QuickChip}"
+                    Tag="Hãy liệt kê các tiêu chuẩn Việt Nam (TCVN/QCVN) đang có sẵn trong bộ tra cứu nhanh để mình hỏi."
                     Click="QuickAction_Click"/>
             <Button Content="Vẽ bảng Legend" Style="{StaticResource QuickChip}"
                     Tag="Hãy tự động vẽ Bảng chú giải ký hiệu thiết bị MEP/ELV (Auto-Legend) từ bản vẽ hiện tại, có chèn Block ký hiệu thật và tên thiết bị chuẩn công ty."

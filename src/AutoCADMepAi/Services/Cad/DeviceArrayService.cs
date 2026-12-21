@@ -35,6 +35,12 @@ namespace AutoCADMepAi.Services.Cad
         private static int _lastCols = 3;
         private static int _lastRows = 2;
 
+        public static void SetPresetGrid(int cols, int rows)
+        {
+            if (cols >= 1 && cols <= 500) _lastCols = cols;
+            if (rows >= 1 && rows <= 500) _lastRows = rows;
+        }
+
         public static void RunInteractive(Document doc)
         {
             if (doc == null) return;

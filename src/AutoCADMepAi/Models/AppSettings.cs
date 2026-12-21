@@ -32,6 +32,11 @@ namespace AutoCADMepAi.Models
         /// </summary>
         public string UpdateManifestUrl { get; set; } = "https://raw.githubusercontent.com/BQK0109/autocad-mep-ai/main/version.json";
 
+        /// <summary>
+        /// URL file block-mapping.json dùng chung cho toàn team/công ty (đồng bộ 1-click).
+        /// </summary>
+        public string TeamMappingUrl { get; set; } = "";
+
         public string GetActiveApiKey()
         {
             switch (Provider)

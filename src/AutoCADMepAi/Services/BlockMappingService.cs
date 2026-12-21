@@ -133,6 +133,41 @@ namespace AutoCADMepAi.Services
             return rule;
         }
 
+        public static async System.Threading.Tasks.Task<int> SyncFromTeamUrlAsync(string teamUrl)
+        {
+            if (string.IsNullOrWhiteSpace(teamUrl))
+                throw new ArgumentException("Chưa nhập URL file block-mapping.json của Team.");
+
+            string json;
+            var trimmed = teamUrl.Trim();
+            if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+#if NET48
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+#endif
+                using (var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) })
+                {
+                    json = await http.GetStringAsync(trimmed);
+                }
+            }
+            else if (File.Exists(trimmed))
+            {
+                json = File.ReadAllText(trimmed);
+            }
+            else
+            {
+                throw new FileNotFoundException($"Không tìm thấy file Mapping Team tại: {trimmed}");
+            }
+
+            var remoteCfg = JsonConvert.DeserializeObject<CompanyBoqConfig>(json);
+            if (remoteCfg == null || remoteCfg.Rules == null || remoteCfg.Rules.Count == 0)
+                throw new Exception("File Mapping Team không hợp lệ hoặc không có quy tắc nào.");
+
+            Save(remoteCfg);
+            return remoteCfg.Rules.Count;
+        }
+
         private static CompanyBoqConfig CreateDefaultConfig()
         {
             return new CompanyBoqConfig

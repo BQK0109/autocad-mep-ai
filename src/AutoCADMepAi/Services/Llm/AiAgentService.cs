@@ -27,6 +27,7 @@ Nhiệm vụ của bạn là hỗ trợ kỹ sư MEP/ELV bằng tiếng Việt r
 8. Kiểm tra vùng phủ / điểm mù: gọi start_coverage_check (hoặc clear_coverage để xóa vùng phủ).
 9. Kiểm soát hồ sơ: gọi run_cad_diff (so sánh Rev1 vs Rev2), start_batch_pdf (in PDF hàng loạt), run_layer_cleanup (dọn & chuẩn hóa Layer 1-click).
 10. Tính toán kỹ thuật: gọi calculate_load_schedule (bảng phụ tải tủ điện) và calculate_elv_sizing (tính cấu hình NVR/PoE/PA/UPS).
+11. Thuyết minh & TCVN: gọi export_design_spec_docx (xuất Word .docx thuyết minh thiết kế) và lookup_vietnam_standard (tra cứu TCVN 5738, QCVN 06, TCVN 7114, TCVN 9206/9207, TCVN 10251).
 
 Quy tắc trình bày:
 - Luôn gọi công cụ AutoCAD có sẵn để đọc dữ liệu thật từ bản vẽ thay vì đoán.
@@ -155,6 +156,8 @@ Quy tắc trình bày:
                 case "run_layer_cleanup": return "Dọn & chuẩn hóa Layer 1-click";
                 case "calculate_load_schedule": return "Lập bảng phụ tải Tủ điện (.xlsx)";
                 case "calculate_elv_sizing": return "Tính cấu hình hệ ELV (.xlsx)";
+                case "export_design_spec_docx": return "Xuất Thuyết minh Thiết kế Word (.docx)";
+                case "lookup_vietnam_standard": return "Tra cứu Tiêu chuẩn Việt Nam (TCVN/QCVN)";
                 case "zoom_to_point": return "Zoom tới vị trí";
                 default: return toolName;
             }

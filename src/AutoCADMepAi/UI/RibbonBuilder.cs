@@ -112,6 +112,14 @@ namespace AutoCADMepAi.UI
                 tooltip: "Tự tính băng thông Camera, ổ cứng NVR 30 ngày, Switch PoE (+20%), Amply PA và UPS dự phòng ra Excel.",
                 bgColor: Color.FromRgb(2, 132, 199),
                 glyph: "ELV"));
+
+            boqPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_SPEC",
+                text: "Thuyết minh\n(.docx)",
+                command: "MEPAI_SPEC",
+                tooltip: "Tự động xuất Thuyết minh Thiết kế kỹ thuật Word (.docx) đồng bộ số liệu BOQ, Phụ tải và Cấu hình ELV.",
+                bgColor: Color.FromRgb(30, 64, 175),
+                glyph: "DOC"));
             tab.Panels.Add(new RibbonPanel { Source = boqPanelSource });
 
             // Panel 3: Tự động hóa Bản vẽ
@@ -123,6 +131,22 @@ namespace AutoCADMepAi.UI
                 tooltip: "Tự động đánh số thứ tự thiết bị từ trên xuống dưới, trái sang phải (VD: CAM-01, SD-01...).",
                 bgColor: Color.FromRgb(217, 119, 6),
                 glyph: "TAG"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_BLOCKS",
+                text: "Thư viện\nBlock chuẩn",
+                command: "MEPAI_BLOCKS",
+                tooltip: "Mở Thư viện 12 Block MEP/ELV chuẩn PolaMEP có sẵn Attribute ID và tự gán đúng Layer hệ thống.",
+                bgColor: Color.FromRgb(79, 70, 229),
+                glyph: "BLK"));
+
+            autoPanelSource.Items.Add(CreateLargeButton(
+                id: "MEPAI_BTN_LUX",
+                text: "Tính Lux &\nRải đèn",
+                command: "MEPAI_LUX",
+                tooltip: "Mở bảng tính độ rọi Lux theo TCVN 7114, gợi ý lưới Cột × Hàng và liên kết thẳng sang Rải đèn.",
+                bgColor: Color.FromRgb(202, 138, 4),
+                glyph: "LUX"));
 
             autoPanelSource.Items.Add(CreateLargeButton(
                 id: "MEPAI_BTN_ARRAY",

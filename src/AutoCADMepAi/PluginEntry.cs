@@ -23,7 +23,7 @@ namespace AutoCADMepAi
         {
             RibbonBuilder.Register();
             var doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.0] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
+            doc?.Editor.WriteMessage("\n[PolaMEP AI v3.1] Đã nạp tab 'MEP/ELV AI' trên thanh Ribbon! Hỗ trợ AutoCAD 2020-2026.\n");
         }
 
         public void Terminate()
@@ -172,6 +172,36 @@ namespace AutoCADMepAi
         {
             var panel = EnsurePanelOpen();
             panel.TriggerPrompt("Hãy tính toán cấu hình hệ thống ELV (CCTV, ổ cứng NVR lưu 30 ngày, số port & nguồn Switch PoE, Amply PA và UPS dự phòng) từ các thiết bị trên bản vẽ và xuất file Excel (.xlsx).");
+        }
+
+        [CommandMethod("MEPAI_SPEC")]
+        public static void RunExportDesignSpecCommand()
+        {
+            var panel = EnsurePanelOpen();
+            panel.TriggerPrompt("Hãy tự động xuất Thuyết minh Thiết kế kỹ thuật Word (.docx) đồng bộ toàn bộ số liệu BOQ, Bảng phụ tải Tủ điện và Cấu hình hệ ELV từ bản vẽ hiện tại.");
+        }
+
+        [CommandMethod("MEPAI_LUX", CommandFlags.Modal)]
+        public static void RunLuxCalculatorCommand()
+        {
+            var win = new LuxCalculatorWindow();
+            if (win.ShowDialog() == true && win.LaunchArrayRequested)
+            {
+                DeviceArrayService.SetPresetGrid(win.RecommendedCols, win.RecommendedRows);
+                var doc = Application.DocumentManager.MdiActiveDocument;
+                doc?.SendStringToExecute("MEPAI_ARRAY ", true, false, false);
+            }
+        }
+
+        [CommandMethod("MEPAI_BLOCKS", CommandFlags.Modal)]
+        public static void RunBlockLibraryCommand()
+        {
+            var win = new BlockLibraryWindow();
+            if (win.ShowDialog() == true && win.SelectedBlock != null)
+            {
+                StandardBlockLibraryService.InsertStandardBlockInteractive(
+                    Application.DocumentManager.MdiActiveDocument, win.SelectedBlock);
+            }
         }
 
         [CommandMethod("MEPAI_LEGEND")]
