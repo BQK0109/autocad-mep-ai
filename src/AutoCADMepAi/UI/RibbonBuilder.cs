@@ -42,6 +42,43 @@ namespace AutoCADMepAi.UI
             }
         }
 
+        /// <summary>
+        /// Gỡ sạch Tab MEP/ELV AI hiện tại để phục vụ Hot-Reload nạp bản Core mới ngay lập tức.
+        /// </summary>
+        public static void RemoveTab()
+        {
+            try
+            {
+                LocalizationService.LanguageChanged -= OnLanguageChanged;
+                ComponentManager.ItemInitialized -= OnComponentManagerItemInitialized;
+                AcadApp.Idle -= OnApplicationIdle;
+                _localizeActions.Clear();
+
+                var ribbon = ComponentManager.Ribbon;
+                if (ribbon != null)
+                {
+                    RibbonTab toRemove = null;
+                    foreach (var t in ribbon.Tabs)
+                    {
+                        if (t.Id == TabId)
+                        {
+                            toRemove = t;
+                            break;
+                        }
+                    }
+                    if (toRemove != null)
+                    {
+                        ribbon.Tabs.Remove(toRemove);
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                _initialized = false;
+            }
+        }
+
         private static void OnLanguageChanged(string lang)
         {
             foreach (var act in _localizeActions)

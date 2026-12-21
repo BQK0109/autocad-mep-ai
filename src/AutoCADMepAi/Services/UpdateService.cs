@@ -38,7 +38,12 @@ namespace AutoCADMepAi.Services
 
     public static class UpdateService
     {
-        public const string CurrentVersion = "3.5.0";
+        public const string CurrentVersion = "3.6.0";
+
+        /// <summary>
+        /// Callback do PolaMepLoader đăng ký để nạp nóng PolaMep.Core.dll mới ngay lập tức không cần tắt AutoCAD.
+        /// </summary>
+        public static Action<string> OnHotReloadRequested { get; set; }
 
         private static readonly HttpClient Http;
 
@@ -277,9 +282,27 @@ namespace AutoCADMepAi.Services
                 string targetPkgXmlPath = Path.Combine(targetBundleRoot, "PackageContents.xml");
                 File.WriteAllText(targetPkgXmlPath, pkgXml, new UTF8Encoding(false));
 
+                // Kích hoạt Hot-Reload nạp nóng PolaMep.Core.dll mới ngay lập tức (không cần tắt AutoCAD)!
+                string currentSeriesFolder = new DirectoryInfo(
+                    Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "").Name;
+                string newCoreDllPath = Path.Combine(targetContentsDir, currentSeriesFolder, "PolaMep.Core.dll");
+
+                if (OnHotReloadRequested != null && File.Exists(newCoreDllPath))
+                {
+                    onProgress?.Invoke(LocalizationService.T(
+                        $"Đang nạp nóng PolaMEP v{manifest.Version} ngay lập tức...",
+                        $"Hot-reloading PolaMEP v{manifest.Version} live..."));
+
+                    OnHotReloadRequested(newCoreDllPath);
+
+                    return LocalizationService.T(
+                        $"⚡ Đã Hot-Reload thành công sang PolaMEP Tool v{manifest.Version} ngay lập tức (không cần tắt AutoCAD)!",
+                        $"⚡ Hot-Reloaded live to PolaMEP Tool v{manifest.Version} instantly (no AutoCAD restart needed)!");
+                }
+
                 return LocalizationService.T(
-                    $"✓ Đã cài đặt xong PolaMEP Tool v{manifest.Version} ngay trong nền (không cần tắt CAD ngay)! Bạn cứ vẽ tiếp bình thường — lần sau mở lại AutoCAD sẽ tự động chạy bản v{manifest.Version}.",
-                    $"✓ PolaMEP Tool v{manifest.Version} installed seamlessly in the background! Keep working — AutoCAD will automatically load v{manifest.Version} the next time you restart.");
+                    $"✓ Đã cài đặt xong PolaMEP Tool v{manifest.Version} ngay trong nền (không cần tắt CAD ngay)! Lần sau mở lại AutoCAD sẽ chạy bản v{manifest.Version} (có hỗ trợ Hot-Reload tức thì cho mọi bản cập nhật về sau).",
+                    $"✓ PolaMEP Tool v{manifest.Version} installed in background! Restart AutoCAD once to activate v{manifest.Version} (instant Hot-Reload enabled for all future updates).");
             }
             finally
             {

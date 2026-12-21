@@ -4,7 +4,7 @@
     AutodeskProduct="AutoCAD"
     Name="PolaMEP Tool - AutoCAD MEP/ELV AI Assistant"
     Description="Trợ lý AI MEP/ELV v2.2.0 cho AutoCAD 2020-2026 (BOQ .xlsx, Mapping Block, Auto-Tagging, Auto-Legend, QA/QC, Sơ đồ nguyên lý, Auto-Update)"
-    AppVersion="3.5.0"
+    AppVersion="3.6.0"
     ProductType="Application"
     SupportedLocales="Enu"
     AppNameSpace="appstore.exchange.autodesk.com"
@@ -16,13 +16,14 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R23.1" SeriesMax="R23.1" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="3.5.0"
+        Version="3.6.0"
         ModuleName="./Contents/2020/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2020"
         LoadOnAutoCADStartup="True"
         LoadOnCommandInvocation="True">
       <Commands GroupName="MEPAI_COMMANDS">
         <Command Local="MEPAI" Global="MEPAI" />
+        <Command Local="MEPAI_HOTRELOAD" Global="MEPAI_HOTRELOAD" />
         <Command Local="MEPAI_BOQ" Global="MEPAI_BOQ" />
         <Command Local="MEPAI_MAPPING" Global="MEPAI_MAPPING" />
         <Command Local="MEPAI_AUTOTAG" Global="MEPAI_AUTOTAG" />
@@ -60,13 +61,14 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="3.5.0"
+        Version="3.6.0"
         ModuleName="./Contents/2021-2024/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2021-2024"
         LoadOnAutoCADStartup="True"
         LoadOnCommandInvocation="True">
       <Commands GroupName="MEPAI_COMMANDS">
         <Command Local="MEPAI" Global="MEPAI" />
+        <Command Local="MEPAI_HOTRELOAD" Global="MEPAI_HOTRELOAD" />
         <Command Local="MEPAI_BOQ" Global="MEPAI_BOQ" />
         <Command Local="MEPAI_MAPPING" Global="MEPAI_MAPPING" />
         <Command Local="MEPAI_AUTOTAG" Global="MEPAI_AUTOTAG" />
@@ -104,13 +106,14 @@
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
     <ComponentEntry
         AppName="AutoCADMepAi"
-        Version="3.5.0"
+        Version="3.6.0"
         ModuleName="./Contents/2025-2026/AutoCADMepAi.dll"
         AppDescription="PolaMEP Tool - AutoCAD 2025-2026"
         LoadOnAutoCADStartup="True"
         LoadOnCommandInvocation="True">
       <Commands GroupName="MEPAI_COMMANDS">
         <Command Local="MEPAI" Global="MEPAI" />
+        <Command Local="MEPAI_HOTRELOAD" Global="MEPAI_HOTRELOAD" />
         <Command Local="MEPAI_BOQ" Global="MEPAI_BOQ" />
         <Command Local="MEPAI_MAPPING" Global="MEPAI_MAPPING" />
         <Command Local="MEPAI_AUTOTAG" Global="MEPAI_AUTOTAG" />

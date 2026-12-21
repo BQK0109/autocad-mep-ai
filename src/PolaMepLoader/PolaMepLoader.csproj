@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Thin Hot-Reload Loader shell: outputs AutoCADMepAi.dll (loaded by PackageContents.xml) -->
+    <!-- AcadSeries: R23 (AutoCAD 2020), R24 (AutoCAD 2021-2024), R25 (AutoCAD 2025-2026) -->
+    <AcadSeries Condition="'$(AcadSeries)' == ''">R24</AcadSeries>
+    <TargetFramework Condition="'$(AcadSeries)' != 'R25'">net48</TargetFramework>
+    <TargetFramework Condition="'$(AcadSeries)' == 'R25'">net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AutoCADMepAi</AssemblyName>
+    <RootNamespace>PolaMepLoader</RootNamespace>
+    <AutoCAD2023Path Condition="'$(AutoCAD2023Path)' == ''">C:\Program Files\Autodesk\AutoCAD 2023</AutoCAD2023Path>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>3.6.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDynamicLoading Condition="'$(AcadSeries)' == 'R25'">true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(AcadSeries)' == 'R24'">
+    <Reference Include="accoremgd">
+      <HintPath>$(AutoCAD2023Path)\accoremgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AutoCAD2023Path)\acdbmgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AutoCAD2023Path)\acmgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(AcadSeries)' == 'R23'">
+    <PackageReference Include="AutoCAD.NET" Version="23.1.0" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(AcadSeries)' == 'R25'">
+    <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

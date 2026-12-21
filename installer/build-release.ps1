@@ -11,7 +11,8 @@ if ([string]::IsNullOrWhiteSpace($DownloadBaseUrl)) {
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Root = Split-Path -Parent $PSScriptRoot
-$Proj = Join-Path $Root "src\AutoCADMepAi\AutoCADMepAi.csproj"
+$CoreProj = Join-Path $Root "src\AutoCADMepAi\AutoCADMepAi.csproj"
+$LoaderProj = Join-Path $Root "src\PolaMepLoader\PolaMepLoader.csproj"
 $DistBundle = Join-Path $Root "dist\v$Version\AutoCADMepAi.bundle"
 $ReleaseDir = Join-Path $Root "releases\v$Version"
 $ZipName = "AutoCADMepAi-v$Version.zip"
@@ -36,13 +37,18 @@ if (-not $env:NUGET_PACKAGES) {
 }
 
 foreach ($t in $Targets) {
-    Write-Host "=== Build $($t.Label) [$($t.Series)] ===" -ForegroundColor Cyan
+    Write-Host "=== Build $($t.Label) [$($t.Series)] (Core + Hot-Reload Loader) ===" -ForegroundColor Cyan
     $outDir = Join-Path $DistBundle "Contents\$($t.Folder)"
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-    dotnet build $Proj -c Release -p:AcadSeries=$($t.Series) -o $outDir -p:UseSharedCompilation=false
+    dotnet build $CoreProj -c Release -p:AcadSeries=$($t.Series) -o $outDir -p:UseSharedCompilation=false
     if ($LASTEXITCODE -ne 0) {
-        throw "Build that bai cho $($t.Label)!"
+        throw "Build PolaMep.Core that bai cho $($t.Label)!"
+    }
+
+    dotnet build $LoaderProj -c Release -p:AcadSeries=$($t.Series) -o $outDir -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) {
+        throw "Build PolaMepLoader that bai cho $($t.Label)!"
     }
 }
 
